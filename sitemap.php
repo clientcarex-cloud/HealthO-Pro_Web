@@ -29,6 +29,7 @@ $pages = [
     'add-on-services'  => ['weekly',  '0.8', []],
     'our-clients'      => ['monthly', '0.7', []],
     'testimonials'     => ['monthly', '0.7', []],
+    'partner'          => ['monthly', '0.7', []],
     'partners'         => ['weekly',  '0.6', []],
     'careers'          => ['daily',   '0.7', []],
     'contact'          => ['monthly', '0.8', []],

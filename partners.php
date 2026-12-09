@@ -93,7 +93,7 @@ require __DIR__ . '/partials/head.php';
         <h3>Want to become a HealthO Pro partner?</h3>
         <p>Join our partner network and grow with the leading healthcare software suite — HIMS, LIMS, CIMS and RIS/RIMS.</p>
       </div>
-      <a href="contact" class="btn btn-white btn-lg">Partner With Us</a>
+      <a href="/partner" class="btn btn-white btn-lg">Partner With Us</a>
     </div>
   </div>
 </section>

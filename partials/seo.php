@@ -72,6 +72,7 @@ const PAGE_LABELS = [
     'pricing'          => 'Pricing',
     'our-clients'      => 'Our Clients',
     'testimonials'     => 'Testimonials',
+    'partner'          => 'Become a Partner',
     'partners'         => 'Channel Partners',
     'verify-partner'   => 'Verify Partner',
     'careers'          => 'Careers',

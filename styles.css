@@ -72,7 +72,12 @@
 
     /* Layout */
     --container: 1200px;
-    --nav-h: 76px;
+    /* --nav-h = whole fixed header (top contact bar + main bar). Every page
+       offset uses it, so it must stay a plain number (add-on-services.php
+       parseFloat()s it). --bar-h is the main bar alone. */
+    --topbar-h: 38px;
+    --bar-h: 76px;
+    --nav-h: 114px;
     --section-y: 96px;
     --ease: cubic-bezier(.22, 1, .36, 1);
 }
@@ -180,7 +185,23 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 800; line-height: 1.18; letter-
     transition: box-shadow .3s;
 }
 .navbar.scrolled { box-shadow: var(--e2); }
-.nav-inner { height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+/* Top contact bar (above the main bar, inside the fixed .navbar) */
+.topbar { height: var(--topbar-h); background: var(--navy, #122B5C); color: #c7d3ea; font-size: 13px; }
+.topbar-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.topbar-contacts { display: flex; align-items: center; gap: 22px; min-width: 0; }
+.topbar a { color: #e6edf8; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: color .2s; }
+.topbar a:hover { color: #48CAE4; }
+.topbar-contacts svg { width: 14px; height: 14px; color: #48CAE4; flex: 0 0 14px; }
+.topbar-contacts b { font-weight: 600; color: #9fb2d3; }
+.topbar .socials { gap: 4px; }
+.topbar .socials a { width: 28px; height: 28px; border-radius: 7px; background: transparent; }
+.topbar .socials a:hover { background: rgba(255, 255, 255, .12); transform: none; }
+.topbar .socials svg { width: 14px; height: 14px; color: #e6edf8; }
+@media (max-width: 1024px) { .topbar-email { display: none !important; } }
+@media (max-width: 760px) { .topbar .socials { display: none; } .topbar-contacts { gap: 16px; width: 100%; justify-content: center; } .topbar-contacts b { display: none; } }
+@media (max-width: 400px) { .topbar { font-size: 12px; } .topbar-contacts { gap: 12px; } .topbar-contacts svg { width: 12px; height: 12px; flex-basis: 12px; } }
+
+.nav-inner { height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .nav-logo img { height: 38px; width: auto; }
 
 .nav-menu { display: flex; align-items: center; gap: 4px; }

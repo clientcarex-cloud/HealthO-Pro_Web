@@ -173,6 +173,7 @@ $demo_interest = $demo_interest ?? (PRODUCTS[$page ?? '']['short'] ?? '');
           <li><a href="/our-clients">Our Clients</a></li>
           <li><a href="/testimonials">Testimonials</a></li>
           <li><a href="/blog">Blog</a></li>
+          <li><a href="/partner">Become a Partner</a></li>
           <li><a href="/partners">Channel Partners</a></li>
           <li><a href="/verify-partner">Verify Partner</a></li>
           <li><a href="/careers">Careers</a></li>
