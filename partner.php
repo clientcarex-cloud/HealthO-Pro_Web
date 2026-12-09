@@ -350,14 +350,12 @@ $arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 <!-- ===== DIRECTORY CTA ===== -->
 <section class="section">
   <div class="container">
-    <div class="cta-band reveal" style="background:var(--grad-hero);">
-      <div>
-        <h3>Already working with a HealthO Pro partner?</h3>
-        <p>Find authorized partners near you, or check that a partnership certificate is genuine.</p>
-      </div>
-      <div style="display:flex; gap:12px; flex-wrap:wrap;">
-        <a href="/partners" class="btn btn-white btn-lg">Partner Directory</a>
-        <a href="/verify-partner" class="btn btn-outline btn-lg" style="color:#fff; border-color:rgba(255,255,255,.6);">Verify a Certificate</a>
+    <div class="cta-band reveal">
+      <h2 class="h-sec">Already working with a HealthO Pro partner?</h2>
+      <p>Find authorized partners near you, or check that a partnership certificate is genuine.</p>
+      <div class="cta-actions">
+        <a href="/partners" class="btn btn-primary btn-lg">Partner Directory</a>
+        <a href="/verify-partner" class="btn btn-ghost-light btn-lg">Verify a Certificate</a>
       </div>
     </div>
   </div>

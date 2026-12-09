@@ -88,12 +88,13 @@ require __DIR__ . '/partials/head.php';
 <!-- ===== BECOME A PARTNER CTA ===== -->
 <section class="section">
   <div class="container">
-    <div class="cta-band reveal" style="background:var(--grad-hero);">
-      <div>
-        <h3>Want to become a HealthO Pro partner?</h3>
-        <p>Join our partner network and grow with the leading healthcare software suite — HIMS, LIMS, CIMS and RIS/RIMS.</p>
+    <div class="cta-band reveal">
+      <h2 class="h-sec">Want to become a HealthO Pro partner?</h2>
+      <p>Join our partner network and grow with the leading healthcare software suite — HIMS, LIMS, CIMS and RIS/RIMS.</p>
+      <div class="cta-actions">
+        <a href="/partner" class="btn btn-primary btn-lg">Partner With Us</a>
+        <a href="/verify-partner" class="btn btn-ghost-light btn-lg">Verify a Certificate</a>
       </div>
-      <a href="/partner" class="btn btn-white btn-lg">Partner With Us</a>
     </div>
   </div>
 </section>

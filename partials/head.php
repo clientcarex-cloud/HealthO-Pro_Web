@@ -23,6 +23,7 @@ $faqs        = $faqs        ?? [];
 
 // Product pages keep the Solutions tab lit.
 $nav_active = in_array($page, ['solutions', 'features', 'add-on-services', 'hims', 'lims', 'cims', 'ris'], true) ? 'solutions' : $page;
+if (in_array($page, ['partner', 'verify-partner'], true)) { $nav_active = 'partners'; }
 $active = static fn(string $slug): string => $slug === $nav_active ? ' active' : '';
 ?>
 <!DOCTYPE html>
@@ -133,6 +134,7 @@ $active = static fn(string $slug): string => $slug === $nav_active ? ' active' :
       <li class="nav-item"><a href="/pricing" class="nav-link<?= $active('pricing') ?>">Pricing</a></li>
       <li class="nav-item"><a href="/our-clients" class="nav-link<?= $active('our-clients') ?>">Clients</a></li>
       <li class="nav-item"><a href="/testimonials" class="nav-link<?= $active('testimonials') ?>">Testimonials</a></li>
+      <li class="nav-item"><a href="/partners" class="nav-link<?= $active('partners') ?>">Partners</a></li>
       <li class="nav-item"><a href="/careers" class="nav-link<?= $active('careers') ?>">Careers</a></li>
       <li><a href="https://healtho.pro/login" class="btn btn-primary mobile-cta" style="display:none;">Login / Sign Up</a></li>
     </ul>
