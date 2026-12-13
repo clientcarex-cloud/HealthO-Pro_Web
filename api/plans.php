@@ -409,15 +409,16 @@ function ho_build_custom(array $plans)
 
 /**
  * Pay-as-you-go plans a visitor can start a Custom Plan from, each with those of its
- * modules that are on offer. Same plans as ho_build_payg() shows.
+ * modules that are on offer. Same plans as ho_build_payg() shows, but only those that cost
+ * there what their modules cost here: a visitor must not see two prices for one plan.
  *
- * @param array $plans   Decoded /saas/api/plans response
- * @param array $modules Modules on offer
- * @return array         List of name/modules
+ * @param array $plans  Decoded /saas/api/plans response
+ * @param array $custom ho_build_custom()
+ * @return array        List of name/modules
  */
-function ho_custom_presets(array $plans, array $modules)
+function ho_custom_presets(array $plans, array $custom)
 {
-    $on_offer = array_column($modules, 'id');
+    $on_offer = array_column($custom['modules'], 'id');
     $presets = [];
     foreach ($plans as $pkg) {
         $active = in_array(strtolower((string) ($pkg['status'] ?? '1')), ['1', 'active'], true);
@@ -426,11 +427,61 @@ function ho_custom_presets(array $plans, array $modules)
             continue;
         }
         $ids = array_values(array_intersect($on_offer, (array) ($pkg['modules'] ?? [])));
-        if ($ids) {
+        if ($ids && ho_same_price($pkg, $ids, $custom)) {
             $presets[] = ['name' => (string) ($pkg['name'] ?? ''), 'modules' => $ids];
         }
     }
     return $presets;
+}
+
+/** Price of one visit when a month has this many. Slabs rise; the last one has upto 0. */
+function ho_rate_at(array $slabs, int $visits)
+{
+    foreach ($slabs as $slab) {
+        if (empty($slab['upto']) || $visits <= (int) $slab['upto']) {
+            return (float) ($slab['rate'] ?? 0);
+        }
+    }
+    return 0.0;
+}
+
+/** Does a pay-as-you-go plan cost the same as its modules in the Custom Plan, for any number of visits? */
+function ho_same_price(array $pkg, array $ids, array $custom)
+{
+    $payg = $pkg['payg'];
+    if (($payg['slab_mode'] ?? '') === 'graduated' || (int) ($payg['free_units'] ?? 0) > 0 || (float) ($payg['minimum'] ?? 0) > 0) {
+        return false; // the Custom Plan has none of these
+    }
+    $tax = function ($taxes) {
+        return round(array_sum(array_map('floatval', array_column((array) $taxes, 'rate'))), 2);
+    };
+    if ($tax($payg['taxes'] ?? []) !== $tax($custom['taxes'])) {
+        return false;
+    }
+
+    $parts = [];
+    foreach ($custom['modules'] as $m) {
+        if (in_array($m['id'], $ids, true)) {
+            $parts[] = $m['slabs'] ?: [['upto' => 0, 'rate' => $m['visit']]];
+        }
+    }
+    // A price only changes right after the end of a slab
+    $visits = [1];
+    foreach (array_merge([(array) $payg['slabs']], $parts) as $slabs) {
+        foreach ($slabs as $slab) {
+            $visits[] = (int) ($slab['upto'] ?? 0) + 1;
+        }
+    }
+    foreach (array_unique($visits) as $n) {
+        $sum = 0;
+        foreach ($parts as $slabs) {
+            $sum += ho_rate_at($slabs, $n);
+        }
+        if (abs($sum - ho_rate_at((array) $payg['slabs'], $n)) > 0.004) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
@@ -705,7 +756,7 @@ function ho_build_plans(array $plans, array $modulesMap, $currency, array $offer
 
     $custom = ho_build_custom($plans);
     if ($custom) {
-        $custom['presets'] = ho_custom_presets($plans, $custom['modules']);
+        $custom['presets'] = ho_custom_presets($plans, $custom);
     }
 
     return [

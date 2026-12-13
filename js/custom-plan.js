@@ -24,17 +24,6 @@
     function rateAt(m, visits) { return window.HO_SLABS.charge(window.HO_SLABS.of(m, m.visit), visits).rate; }
     function sumAt(modules, visits) { return cents(modules.reduce(function (t, m) { return t + rateAt(m, visits); }, 0)); }
 
-    /** The next number of visits from which the chosen modules cost less per visit, or null. */
-    function cheaperFrom(picked, visits) {
-        var now = sumAt(picked, visits), starts = [];
-        picked.forEach(function (m) { (m.slabs || []).forEach(function (s) { if (s.upto >= visits && s.upto) starts.push(s.upto + 1); }); });
-        starts.sort(function (a, b) { return a - b; });
-        for (var i = 0; i < starts.length; i++) {
-            if (sumAt(picked, starts[i]) < now) return { visits: starts[i], rate: sumAt(picked, starts[i]) };
-        }
-        return null;
-    }
-
     /** The volume slab these visits fall in, like "501 to 5,000", or '' when no price depends on it. */
     function slabAt(modules, visits) {
         var from = 1, to = 0, any = false;
@@ -55,7 +44,7 @@
         var subtotal = cents(lines.reduce(function (t, l) { return t + l.amount; }, 0));
         var tax = offer.taxes.map(function (t) { return { name: t.name + ' ' + num(t.rate) + '%', amount: subtotal * t.rate / 100 }; });
         return {
-            lines: lines, subtotal: subtotal, tax: tax, rate: sumAt(picked, visits), next: cheaperFrom(picked, visits),
+            lines: lines, subtotal: subtotal, tax: tax, rate: sumAt(picked, visits),
             total: tax.reduce(function (t, x) { return t + x.amount; }, subtotal)
         };
     }
@@ -63,7 +52,7 @@
     // "Start from a plan": one tag per pay-as-you-go plan
     function presetTags(presets) {
         return !presets.length ? '' : '<div class="cp-presets" role="group" aria-label="Start from a plan">'
-            + '<p><b>Start from a plan</b> Tap one to select its modules, then add or remove any.</p>'
+            + '<p><b>Start from a plan</b> Tap one or more to select their modules, then add or remove any.</p>'
             + presets.map(function (p, i) {
                 return '<button type="button" data-p="' + i + '" aria-pressed="false" aria-label="' + esc(p.name + ', ' + plural(p.modules.length, 'module')) + '">'
                     + esc(p.name) + ' <small>' + p.modules.length + '</small></button>';
@@ -102,10 +91,7 @@
                     + '<div class="payg-opts">' + g.html + '</div></fieldset>';
             }).join('')
             + '<p class="cp-none" hidden>No module matches your search.</p>'
-            + '<p class="payg-fine">' + esc((offer.users ? 'Up to ' + plural(offer.users, 'user') + '. ' : '')
-                + 'Billed monthly for the visits you register, with ' + plural(offer.grace_days, 'day') + ' of grace to pay.'
-                + (offer.modules.some(function (m) { return m.slabs && m.slabs.length; }) ? ' Your visits in a month set the price for all of them: more visits, lower price.' : '')
-                + (offer.taxes.length ? ' Module prices are before tax.' : '')) + '</p>'
+            + (offer.users ? '<p class="payg-fine">Up to ' + esc(plural(offer.users, 'user')) + '.</p>' : '')
             + '</div>'
             + '<div class="payg-calc">'
             + '<label for="cpVisits">Patient visits a month</label>'
@@ -115,7 +101,7 @@
             + '<div class="cp-picked" hidden><p class="cp-count"><span>Modules selected</span><b></b></p>'
             + '<div class="payg-lines cp-lines" tabindex="0" role="region" aria-label="Selected modules"><table>'
             + '<thead><tr><th scope="col">Module name</th><th scope="col">Price <small>per visit</small></th><th scope="col">Total <small>a month</small></th></tr></thead>'
-            + '<tbody></tbody></table></div></div><dl class="payg-sum"></dl>'
+            + '<tbody></tbody></table></div><button type="button" class="cp-more" hidden></button></div><dl class="payg-sum"></dl>'
             + '<div class="payg-pay"><span>Total to pay every month</span><div class="payg-total" aria-live="polite"></div></div><p class="payg-how"></p>'
             + '<a class="btn btn-primary btn-lg cp-go">' + (offer.trial_days ? 'Start ' + offer.trial_days + '-day free trial' : 'Create my account') + '</a>'
             + '<p class="cp-note" role="status"></p>'
@@ -131,8 +117,7 @@
         var $$ = function (s) { return [].slice.call(panel.querySelectorAll(s)); };
         var rows = $$('.cp-item'), boxes = rows.map(function (r) { return r.querySelector('input'); });
         var tags = $$('.cp-presets button'), groups = $$('.cp-group'), search = $('input[type=search]');
-        var input = $('#cpVisits'), range = $('input[type=range]'), visits = 1000, plan = null;
-        var taxName = offer.taxes.length === 1 ? offer.taxes[0].name : 'tax';
+        var input = $('#cpVisits'), range = $('input[type=range]'), visits = 1000;
 
         function showPrices() {
             rows.forEach(function (r, i) {
@@ -152,6 +137,9 @@
         function pay(v) { v = cents(v); return money(0).replace('0', v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })); }
         function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(pay(amount)) + '</dd>'; }
 
+        function isOn(tag) { return tag.getAttribute('aria-pressed') === 'true'; }
+        function planModules(tag) { return offer.presets[tag.dataset.p].modules; }
+
         function update() {
             var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return offer.modules[b.dataset.i]; });
             var q = quote(offer, picked, visits), ready = picked.length > 0;
@@ -163,18 +151,16 @@
                 g.querySelector('.cp-group-head button').textContent = on.length === own.length ? 'Clear' : 'Select all';
             });
 
-            // The tapped tag stays on while the selection is exactly its plan. Two plans can
-            // have the same modules, so the selection alone does not tell which one it is.
+            // A tapped tag stays on while all modules of its plan are selected. Plans share
+            // modules, so the selection alone does not tell which ones were tapped.
             tags.forEach(function (t) {
-                var ids = offer.presets[t.dataset.p].modules;
-                t.setAttribute('aria-pressed', String(t === plan && ids.length === picked.length
-                    && picked.every(function (m) { return ids.indexOf(m.id) !== -1; })));
+                var on = isOn(t) && planModules(t).every(function (id) { return picked.some(function (m) { return m.id === id; }); });
+                t.setAttribute('aria-pressed', String(on));
             });
 
             $('.payg-total').textContent = pay(ready ? q.total : 0);
             $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
-                : 'That is ' + money(q.rate) + ' per visit' + (q.tax.length ? ' before ' + taxName + '.' : '.')
-                    + (q.next ? ' From ' + num(q.next.visits) + ' visits a month: ' + money(q.next.rate) + '.' : '');
+                : 'That is ' + money(q.rate) + ' per visit';
             var slab = slabAt(offer.modules, visits);
             $('.cp-slab').textContent = slab ? 'Price slab: ' + slab + ' visits a month' : '';
             $('.cp-count b').textContent = picked.length + ' of ' + offer.modules.length;
@@ -182,9 +168,10 @@
                 return '<tr><th scope="row">' + esc(l.name) + '</th><td>' + esc(l.rate ? money(l.rate) : 'Free') + '</td><td>' + esc(pay(l.amount)) + '</td></tr>';
             }).join('');
             $('.payg-sum').innerHTML = !ready || !q.tax.length ? ''
-                : line('Price before ' + taxName, q.subtotal)
+                : line('Grand Total', q.subtotal)
                     + q.tax.map(function (t) { return line(t.name, t.amount); }).join('');
             $('.cp-picked').hidden = !ready;
+            showMore();
             $('.cp-clear').hidden = !picked.length;
             $('.cp-bar b').textContent = pay(ready ? q.total : 0);
             $('.cp-bar span').textContent = picked.length ? plural(picked.length, 'module') + ', ' + money(q.rate) + ' per visit' : 'No modules chosen';
@@ -197,6 +184,21 @@
             });
             if (ready) $('.cp-note').textContent = '';
         }
+
+        // Phones hide scroll bars: say how many selected modules are further down
+        var list = $('.cp-lines'), more = $('.cp-more');
+        function showMore() {
+            var end = list.getBoundingClientRect().bottom;
+            var below = $$('.cp-lines tbody tr').filter(function (r) { return r.getBoundingClientRect().bottom > end + 8; }).length;
+            more.hidden = list.scrollHeight <= list.clientHeight + 1; // keeps its place while scrolling
+            more.textContent = below ? '↓ ' + plural(below, 'more module') + ', scroll to see' : '↑ Back to the first module';
+            more.dataset.end = below ? '' : '1';
+        }
+        list.addEventListener('scroll', showMore, { passive: true });
+        window.addEventListener('resize', showMore);
+        more.addEventListener('click', function () {
+            list.scrollTo({ top: more.dataset.end ? 0 : list.scrollTop + list.clientHeight - 80, behavior: 'smooth' });
+        });
 
         boxes.forEach(function (b) { b.addEventListener('change', update); });
 
@@ -226,9 +228,14 @@
         range.addEventListener('input', function () { setVisits(range); });
         tags.forEach(function (t) {
             t.addEventListener('click', function () {
-                var ids = t.getAttribute('aria-pressed') === 'true' ? [] : offer.presets[t.dataset.p].modules;
-                plan = t;
-                boxes.forEach(function (b) { b.checked = ids.indexOf(offer.modules[b.dataset.i].id) !== -1; });
+                // Adds the modules of the plan, or takes away those no other tapped plan has
+                var add = !isOn(t), ids = planModules(t);
+                t.setAttribute('aria-pressed', String(add));
+                var kept = [].concat.apply([], tags.filter(isOn).map(planModules));
+                boxes.forEach(function (b) {
+                    var id = offer.modules[b.dataset.i].id;
+                    if (ids.indexOf(id) !== -1) b.checked = add || kept.indexOf(id) !== -1;
+                });
                 update();
             });
         });

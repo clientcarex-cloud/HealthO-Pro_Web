@@ -143,7 +143,7 @@
                 + e.modules.map(function (m) { return line(m.name, m.amount); }).join('')
                 + (e.topup > 0.004 ? line('Up to the minimum charge', e.topup) : '');
             card.querySelector('.payg-sum').innerHTML = !e.tax.length ? ''
-                : line('Price before ' + (plan.taxes.length === 1 ? plan.taxes[0].name : 'tax'), e.subtotal)
+                : line('Grand Total', e.subtotal)
                     + e.tax.map(function (t) { return line(t.name, t.amount); }).join('');
             if (plan.options.length && /^https?:/i.test(plan.signup_url)) {
                 go.href = plan.signup_url + (plan.signup_url.indexOf('?') === -1 ? '?' : '&') + encodeURIComponent(plan.param) + '='

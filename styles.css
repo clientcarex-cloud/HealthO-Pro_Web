@@ -708,6 +708,14 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 800; line-height: 1.18; letter-
 .cp-picked { margin-top: 14px; }
 .cp-count { display: flex; justify-content: space-between; margin: 0 0 8px; font-size: var(--text-sm); color: #fff; }
 .payg-lines.cp-lines { display: block; }
+/* Always visible: a Mac hides scroll bars until one scrolls. No scrollbar-width or
+   scrollbar-color here, they would switch these rules off in Chrome. */
+.cp-lines { padding-right: 12px; }
+.cp-lines::-webkit-scrollbar { width: 8px; }
+.cp-lines::-webkit-scrollbar-track { background: rgba(255, 255, 255, .14); border-radius: 4px; }
+.cp-lines::-webkit-scrollbar-thumb { background: var(--cyan-light); border-radius: 4px; }
+.cp-more { display: block; width: 100%; margin-top: 8px; padding: 7px 10px; border-radius: var(--r-sm); background: rgba(255, 255, 255, .1); color: #fff; font-size: var(--text-sm); font-weight: 600; text-align: center; }
+.cp-more:hover { background: rgba(255, 255, 255, .18); }
 .cp-lines table { width: 100%; border-collapse: collapse; }
 .cp-lines th, .cp-lines td { padding: 6px 0 6px 12px; text-align: right; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; vertical-align: top; }
 .cp-lines th:first-child { padding-left: 0; text-align: left; overflow-wrap: anywhere; }
