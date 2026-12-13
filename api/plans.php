@@ -240,6 +240,17 @@ function ho_module_slabs($raw)
     return count($slabs) > 1 ? $slabs : [];
 }
 
+/** The video of a module: a YouTube video or short, or an Instagram post. Null for anything else. */
+function ho_module_video($raw)
+{
+    $type = is_array($raw) ? ($raw['type'] ?? '') : '';
+    $id = is_array($raw) && is_string($raw['id'] ?? null) ? $raw['id'] : '';
+    if (!in_array($type, ['youtube', 'short', 'instagram'], true) || !preg_match('/^[\w-]{5,40}$/', $id)) {
+        return null;
+    }
+    return ['type' => $type, 'id' => $id];
+}
+
 /**
  * Pay-as-you-go price cards, grouped by product. The SaaS marks such a package with a
  * `payg` object that also carries the website switches (which pricing to show, and which
@@ -374,6 +385,8 @@ function ho_build_custom(array $plans)
                 'group' => trim((string) ($m['group'] ?? '')),
                 'visit' => (float) $m['visit'], // price per patient visit, in the first slab
                 'slabs' => ho_module_slabs($m['slabs'] ?? null),
+                'info'  => is_string($m['info'] ?? null) ? trim($m['info']) : '', // plain text, escaped when shown
+                'video' => ho_module_video($m['video'] ?? null),
             ];
         }
         $taxes = [];

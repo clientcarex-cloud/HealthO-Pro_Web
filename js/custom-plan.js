@@ -35,9 +35,23 @@
         return null;
     }
 
+    /** The volume slab these visits fall in, like "501 to 5,000", or '' when no price depends on it. */
+    function slabAt(modules, visits) {
+        var from = 1, to = 0, any = false;
+        modules.forEach(function (m) {
+            (m.slabs || []).forEach(function (s) {
+                any = true;
+                if (!s.upto) return;
+                if (s.upto < visits) from = Math.max(from, s.upto + 1);
+                else to = to ? Math.min(to, s.upto) : s.upto;
+            });
+        });
+        return !any ? '' : to ? num(from) + ' to ' + num(to) : 'Above ' + num(from - 1);
+    }
+
     // Same rules as the SaaS billing engine (perfex_saas_payg_calculate)
     function quote(offer, picked, visits) {
-        var lines = picked.map(function (m) { return { name: m.name, amount: cents(rateAt(m, visits) * visits) }; });
+        var lines = picked.map(function (m) { return { name: m.name, rate: rateAt(m, visits), amount: cents(rateAt(m, visits) * visits) }; });
         var subtotal = cents(lines.reduce(function (t, l) { return t + l.amount; }, 0));
         var tax = offer.taxes.map(function (t) { return { name: t.name + ' ' + num(t.rate) + '%', amount: subtotal * t.rate / 100 }; });
         return {
@@ -56,6 +70,27 @@
             }).join('') + '</div>';
     }
 
+    // How to use the tab
+    function guide(offer) {
+        var steps = [
+            [(offer.presets || []).length ? 'Start from a plan, or from zero' : 'Choose your modules',
+                (offer.presets || []).length ? 'Tap a ready-made plan to select its modules, then tick or untick any. Or tick modules one by one.' : 'Tick the ones you need. Search finds a module by name.'],
+            ['Enter your patient visits', 'Type how many visits you register in a month, or drag the slider. Higher volumes have lower prices per visit.'],
+            ['Check the total', 'See the price and monthly total of each module you selected' + (offer.taxes.length ? ', with ' + offer.taxes.map(function (t) { return t.name; }).join(' and ') + ' added' : '') + '.'],
+            [offer.trial_days ? 'Start your free trial' : 'Create your account', 'Your account opens with exactly these modules. ' + (offer.trial_days ? 'After ' + plural(offer.trial_days, 'day') + ', you' : 'You') + ' pay monthly for the visits you register.']
+        ];
+        if (offer.modules.some(about)) steps.splice(1, 0, ['Read about a module', 'Tap the i next to a module to see what it does and watch its video.']);
+        return '<details class="plan-feats cp-guide"><summary>How to build your plan</summary><ol>'
+            + steps.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + esc(s[1]) + '</li>'; }).join('') + '</ol></details>';
+    }
+    function about(m) { return !!(m.info || m.video); }
+
+    // Where a module's video plays, and where it opens in a new tab
+    function player(v) {
+        var page = v.type === 'instagram' ? 'https://www.instagram.com/p/' + v.id + '/' : 'https://www.youtube.com/' + (v.type === 'short' ? 'shorts/' : 'watch?v=') + v.id;
+        return { page: page, site: v.type === 'instagram' ? 'Instagram' : 'YouTube', src: v.type === 'instagram' ? page + 'embed/' : 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0' };
+    }
+
     function render(offer, money) {
         // The slider reaches into the last slab
         var top = offer.modules.reduce(function (t, m) { return (m.slabs || []).reduce(function (x, s) { return Math.max(x, s.upto * 1.5); }, t); }, 5000);
@@ -63,13 +98,15 @@
         offer.modules.forEach(function (m, i) {
             var name = m.group || (named ? 'More modules' : 'Modules');
             if (!byName[name]) groups.push(byName[name] = { name: name, html: '' });
-            byName[name].html += '<label class="payg-opt" data-find="' + esc((m.name + ' ' + m.desc + ' ' + name).toLowerCase()) + '"><input type="checkbox" data-i="' + i + '">'
+            byName[name].html += '<div class="cp-item" data-find="' + esc((m.name + ' ' + m.desc + ' ' + name).toLowerCase()) + '"><label class="payg-opt"><input type="checkbox" data-i="' + i + '">'
                 + '<span class="payg-opt-text"><b>' + esc(m.name) + '</b>' + (m.desc ? '<small>' + esc(m.desc) + '</small>' : '') + '</span>'
-                + '<span class="payg-opt-price"></span></label>';
+                + '<span class="payg-opt-price"></span></label>'
+                + (about(m) ? '<button type="button" class="cp-info" data-i="' + i + '" aria-label="About ' + esc(m.name) + '" title="About this module">i</button>' : '') + '</div>';
         });
         return '<div class="payg-card cp-card"><div>'
             + '<h3>Build your own plan</h3>'
             + '<p class="payg-desc">Choose only the modules you need and pay per patient visit. You can add more at any time.</p>'
+            + guide(offer)
             + presetTags(offer.presets || [])
             + '<div class="cp-tools"><input type="search" placeholder="Search ' + offer.modules.length + ' modules" aria-label="Search modules">'
             + '<button type="button" class="cp-clear" hidden>Clear selection</button></div>'
@@ -88,18 +125,25 @@
             + '<label for="cpVisits">Patient visits a month</label>'
             + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000">'
             + '<input type="range" class="user-range" min="0" max="' + top + '" step="10" aria-label="Patient visits a month">'
-            + '<dl class="payg-lines"></dl><dl class="payg-sum"></dl>'
+            + '<p class="cp-slab"></p>'
+            + '<div class="cp-picked" hidden><p class="cp-count"><span>Modules selected</span><b></b></p>'
+            + '<div class="payg-lines cp-lines" tabindex="0" role="region" aria-label="Selected modules"><table>'
+            + '<thead><tr><th scope="col">Module name</th><th scope="col">Price <small>per visit</small></th><th scope="col">Total <small>a month</small></th></tr></thead>'
+            + '<tbody></tbody></table></div></div><dl class="payg-sum"></dl>'
             + '<div class="payg-pay"><span>Total to pay every month</span><div class="payg-total" aria-live="polite"></div></div><p class="payg-how"></p>'
             + '<a class="btn btn-primary btn-lg cp-go">' + (offer.trial_days ? 'Start ' + offer.trial_days + '-day free trial' : 'Create my account') + '</a>'
             + '<p class="cp-note" role="status"></p>'
             + '</div></div>'
-            + '<div class="cp-bar"><div><b></b><span></span></div><a class="btn btn-primary cp-go">' + (offer.trial_days ? 'Free trial' : 'Create account') + '</a></div>';
+            + '<div class="cp-bar"><div><b></b><span></span></div><a class="btn btn-primary cp-go">' + (offer.trial_days ? 'Free trial' : 'Create account') + '</a></div>'
+            + '<dialog class="cp-about" aria-labelledby="cpAboutName"><div class="cp-about-head"><h3 id="cpAboutName"></h3><button type="button" class="cp-about-close" aria-label="Close">&times;</button></div>'
+            + '<div class="cp-about-video"></div><p class="cp-about-text"></p><a class="cp-about-link" target="_blank" rel="noopener"></a>'
+            + '<div class="cp-about-foot"><span></span><button type="button" class="btn btn-primary"></button></div></dialog>';
     }
 
     function wire(panel, offer, money) {
         var $ = function (s) { return panel.querySelector(s); };
         var $$ = function (s) { return [].slice.call(panel.querySelectorAll(s)); };
-        var rows = $$('.payg-opt'), boxes = rows.map(function (r) { return r.querySelector('input'); });
+        var rows = $$('.cp-item'), boxes = rows.map(function (r) { return r.querySelector('input'); });
         var tags = $$('.cp-presets button'), groups = $$('.cp-group'), search = $('input[type=search]');
         var input = $('#cpVisits'), range = $('input[type=range]'), visits = 1000, plan = null;
         var taxName = offer.taxes.length === 1 ? offer.taxes[0].name : 'tax';
@@ -145,12 +189,16 @@
             $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
                 : 'That is ' + money(q.rate) + ' per visit' + (q.tax.length ? ' before ' + taxName + '.' : '.')
                     + (q.next ? ' From ' + num(q.next.visits) + ' visits a month: ' + money(q.next.rate) + '.' : '');
-            $('.payg-lines').innerHTML = !ready ? ''
-                : q.lines.map(function (l) { return line(l.name, l.amount); }).join('');
+            var slab = slabAt(offer.modules, visits);
+            $('.cp-slab').textContent = slab ? 'Price slab: ' + slab + ' visits a month' : '';
+            $('.cp-count b').textContent = picked.length + ' of ' + offer.modules.length;
+            $('.cp-lines tbody').innerHTML = q.lines.map(function (l) {
+                return '<tr><th scope="row">' + esc(l.name) + '</th><td>' + esc(l.rate ? money(l.rate) : 'Free') + '</td><td>' + esc(pay(l.amount)) + '</td></tr>';
+            }).join('');
             $('.payg-sum').innerHTML = !ready || !q.tax.length ? ''
                 : line('Price before ' + taxName, q.subtotal)
                     + q.tax.map(function (t) { return line(t.name, t.amount); }).join('');
-            $('.payg-lines').hidden = !ready;
+            $('.cp-picked').hidden = !ready;
             $('.cp-clear').hidden = !picked.length;
             $('.cp-bar b').textContent = pay(ready ? q.total : 0);
             $('.cp-bar span').textContent = picked.length ? plural(picked.length, 'module') + ', ' + money(q.rate) + ' per visit' : 'No modules chosen';
@@ -165,6 +213,34 @@
         }
 
         boxes.forEach(function (b) { b.addEventListener('change', update); });
+
+        // The guide stays the way the visitor left it
+        var how = $('.cp-guide'), KEY = 'ho_custom_guide';
+        how.open = window.innerWidth > 720; // on a phone it would push the modules far down
+        try { var last = localStorage.getItem(KEY); if (last) how.open = last === 'open'; } catch (e) { }
+        how.addEventListener('toggle', function () { try { localStorage.setItem(KEY, how.open ? 'open' : 'closed'); } catch (e) { } });
+
+        // The "i" of a module: its text and video, and a button to select it
+        var box = $('.cp-about'), shown = 0;
+        $$('.cp-info').forEach(function (b) {
+            b.addEventListener('click', function () {
+                shown = +b.dataset.i;
+                var m = offer.modules[shown], p = m.video && player(m.video), rate = rateAt(m, visits);
+                $('#cpAboutName').textContent = m.name;
+                $('.cp-about-text').textContent = m.info || m.desc;
+                $('.cp-about-video').className = 'cp-about-video' + (p ? ' is-' + m.video.type : '');
+                $('.cp-about-video').innerHTML = p ? '<iframe src="' + esc(p.src) + '" title="' + esc(m.name) + ' video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe>' : '';
+                $('.cp-about-link').hidden = !p;
+                if (p) { $('.cp-about-link').href = p.page; $('.cp-about-link').textContent = 'Open on ' + p.site; }
+                $('.cp-about-foot span').textContent = rate ? money(rate) + ' per visit' : 'Free';
+                $('.cp-about-foot button').textContent = boxes[shown].checked ? 'Remove from my plan' : 'Add to my plan';
+                box.showModal();
+            });
+        });
+        $('.cp-about-foot button').addEventListener('click', function () { boxes[shown].checked = !boxes[shown].checked; update(); box.close(); });
+        $('.cp-about-close').addEventListener('click', function () { box.close(); });
+        box.addEventListener('click', function (e) { if (e.target === box) box.close(); }); // the backdrop
+        box.addEventListener('close', function () { $('.cp-about-video').innerHTML = ''; }); // stops the video
         input.addEventListener('input', function () { setVisits(input); });
         input.addEventListener('blur', function () { input.value = visits; });
         range.addEventListener('input', function () { setVisits(range); });
@@ -180,7 +256,7 @@
         groups.forEach(function (g) {
             g.querySelector('.cp-group-head button').addEventListener('click', function () {
                 // With a search on, only what is on screen
-                var own = [].slice.call(g.querySelectorAll('.payg-opt:not([hidden]) input'));
+                var own = [].slice.call(g.querySelectorAll('.cp-item:not([hidden]) input'));
                 var all = own.every(function (b) { return b.checked; });
                 own.forEach(function (b) { b.checked = !all; });
                 update();
@@ -190,7 +266,7 @@
             var words = search.value.toLowerCase().split(/\s+/).filter(Boolean), any = false;
             rows.forEach(function (r) { r.hidden = !words.every(function (w) { return r.dataset.find.indexOf(w) !== -1; }); });
             groups.forEach(function (g) {
-                g.hidden = !g.querySelector('.payg-opt:not([hidden])');
+                g.hidden = !g.querySelector('.cp-item:not([hidden])');
                 any = any || !g.hidden;
             });
             $('.cp-none').hidden = any;
