@@ -257,11 +257,24 @@ function ho_build_payg(array $plans)
         foreach ((array) $payg['slabs'] as $slab) {
             $slabs[] = ['upto' => (int) ($slab['upto'] ?? 0), 'rate' => (float) ($slab['rate'] ?? 0)];
         }
-        $features = [];
+        // Modules of the plan are listed apart from the lines written by hand. An older SaaS
+        // sends no module list here: then they are the features that have a system name.
+        $listed = isset($payg['modules']) && is_array($payg['modules']);
+        $features = $modules = [];
         foreach ((array) ($pkg['features'] ?? []) as $f) {
             $label = trim((string) (is_array($f) ? ($f['name'] ?? '') : $f));
-            if ($label !== '') {
+            if ($label === '') {
+                continue;
+            }
+            if (!is_array($f) || empty($f['system_name'])) {
                 $features[] = $label;
+            } elseif (!$listed) {
+                $modules[] = $label;
+            }
+        }
+        foreach ($listed ? $payg['modules'] : [] as $name) {
+            if (is_string($name) && trim($name) !== '') {
+                $modules[] = trim($name);
             }
         }
 
@@ -301,6 +314,7 @@ function ho_build_payg(array $plans)
             'trial_days' => (int) ($pkg['trial_period'] ?? 0),
             'signup_url' => (string) ($pkg['signup_url'] ?? ''),
             'features'   => $features,
+            'modules'    => $modules,
             'options'    => $options,
             'param'      => (string) ($payg['options_param'] ?? 'ps_modules'),
             'taxes'      => $taxes,
@@ -315,6 +329,56 @@ function ho_build_payg(array $plans)
         'default' => $default === 'payg' ? 'payg' : 'subscription',
         'groups'  => $groups,
     ];
+}
+
+/**
+ * The "Custom Plan" a visitor puts together from single modules. The SaaS sends it on the
+ * package whose limits it uses, and works the price out again at sign-up.
+ *
+ * @param array $plans Decoded /saas/api/plans response
+ * @return array|null  Null when the SaaS admin does not offer it
+ */
+function ho_build_custom(array $plans)
+{
+    foreach ($plans as $pkg) {
+        $offer = is_array($pkg) ? ($pkg['custom_offer'] ?? null) : null;
+        if (!is_array($offer) || empty($offer['modules']) || empty($offer['months']) || empty($offer['signup_url'])) {
+            continue;
+        }
+
+        $modules = [];
+        foreach ((array) $offer['modules'] as $m) {
+            if (!is_array($m) || empty($m['id']) || trim((string) ($m['name'] ?? '')) === '' || !is_numeric($m['month'] ?? null)) {
+                continue;
+            }
+            $modules[] = [
+                'id'    => (string) $m['id'],
+                'name'  => trim((string) $m['name']),
+                'desc'  => trim(strip_tags((string) ($m['desc'] ?? ''))),
+                'group' => trim((string) ($m['group'] ?? '')),
+                'month' => (float) $m['month'],
+                'year'  => is_numeric($m['year'] ?? null) ? (float) $m['year'] : null,
+            ];
+        }
+        $taxes = [];
+        foreach ((array) ($offer['taxes'] ?? []) as $t) {
+            $taxes[] = ['name' => (string) ($t['name'] ?? 'Tax'), 'rate' => (float) ($t['rate'] ?? 0)];
+        }
+
+        return $modules ? [
+            'signup_url'    => (string) $offer['signup_url'],
+            'modules_param' => (string) ($offer['modules_param'] ?? 'ps_modules'),
+            'terms_param'   => (string) ($offer['terms_param'] ?? 'ps_custom'),
+            'months'        => array_values(array_map('intval', (array) $offer['months'])),
+            'users'         => (int) ($offer['users'] ?? 0),
+            'user_price'    => (float) ($offer['user_price'] ?? 0),
+            'max_users'     => (int) ($offer['max_users'] ?? 0),
+            'trial_days'    => (int) ($offer['trial_days'] ?? 0),
+            'taxes'         => $taxes,
+            'modules'       => $modules,
+        ] : null;
+    }
+    return null;
 }
 
 /**
@@ -598,6 +662,7 @@ function ho_build_plans(array $plans, array $modulesMap, $currency, array $offer
         'offers'         => $banner_offers,
         'groups'         => empty($groups) ? new stdClass() : $groups,
         'payg'           => ho_build_payg($plans),
+        'custom'         => ho_build_custom($plans),
     ];
 }
 

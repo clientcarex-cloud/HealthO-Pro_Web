@@ -52,6 +52,8 @@ require __DIR__ . '/partials/head.php';
           <a href="#tab-lims" id="tab-lims" class="product-tab" data-product="lims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-8V3"/><path d="M7 14h10"/></svg>LIMS</a>
           <a href="#tab-cims" id="tab-cims" class="product-tab" data-product="cims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>CIMS</a>
           <a href="#tab-ris" id="tab-ris" class="product-tab" data-product="ris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg>RIS / RIMS</a>
+          <!-- Shown by js/custom-plan.js when the SaaS offers it -->
+          <a href="#tab-custom" id="tab-custom" class="product-tab" data-product="custom" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg>Custom Plan</a>
         </div>
 
         <span class="pb-div"></span>
@@ -115,6 +117,8 @@ require __DIR__ . '/partials/head.php';
       </div>
     </div>
 
+    <!-- ===== CUSTOM PLAN PANEL — filled by js/custom-plan.js ===== -->
+    <div class="price-panel" id="panel-custom"></div>
 
   </div>
 </section>
@@ -150,4 +154,4 @@ require __DIR__ . '/partials/head.php';
 </section>
 
     
-<?php $foot_scripts[] = 'js/payg.js'; require __DIR__ . '/partials/foot.php';
+<?php $foot_scripts = ['js/payg.js', 'js/custom-plan.js']; require __DIR__ . '/partials/foot.php';

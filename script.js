@@ -1179,7 +1179,8 @@
                 +   '</div>'
                 +   buildPlanCalc(cur)
                 +   offerCoupon
-                +   '<ul class="checks">' + features + '</ul>'
+                +   (features ? '<details class="plan-feats"><summary>See all ' + plan.features.length + ' features</summary>'
+                +     '<ul class="checks">' + features + '</ul></details>' : '')
                 +   '<a href="' + planEsc(signupYear) + '" class="btn ' + btnCls + ' btn-block plan-signup" data-signup-year="' + planEsc(signupYear) + '" data-signup-half="' + planEsc(signupHalf) + '" data-signup-quarter="' + planEsc(signupQuarter) + '">⚡ Sign Up Now</a>'
                 +   '<button type="button" class="plan-share" data-share="' + planEsc(signupYear) + '" data-share-year="' + planEsc(signupYear) + '" data-share-half="' + planEsc(signupHalf) + '" data-share-quarter="' + planEsc(signupQuarter) + '" style="margin-top:10px; width:100%; background:none; border:none; cursor:pointer; color:var(--cyan-dark); font-weight:700; font-size:0.85rem; display:inline-flex; align-items:center; justify-content:center; gap:6px;">'
                 +     '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>'
@@ -1282,6 +1283,7 @@
                     var groups = data.groups || {};
                     var cur = data.currency || '₹';
                     window.HO_PAYG = data.payg ? { currency: cur, mode: data.payg.mode, first: data.payg.default, groups: data.payg.groups || {} } : null;
+                    window.HO_CUSTOM = data.custom ? { currency: cur, offer: data.custom } : null;
 
                     // Sale offers: trust the SERVER clock for every countdown.
                     OFFERS.list = (data.offers || []).filter(function (o) {

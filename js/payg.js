@@ -11,7 +11,6 @@
 
     var NAMES = { hims: 'HIMS', lims: 'LIMS', cims: 'CIMS', ris: 'RIS / RIMS' };
     var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
-    var FEATURES_SHOWN = 12;
     var ARRIVED_AT = location.hash; // selecting a tab rewrites it later
 
     function esc(v) {
@@ -79,9 +78,10 @@
         if (plan.minimum) fine.push('Minimum ' + cur + num(plan.minimum) + ' a month.');
         fine.push('Billed monthly, with ' + plan.grace_days + ' days of grace to pay.' + (plan.taxes ? (plan.taxes.length ? ' Prices are before tax.' : '') : ' GST extra.'));
 
-        var feats = plan.features.map(function (f, i) {
-            return '<li' + (i >= FEATURES_SHOWN ? ' hidden' : '') + '>' + CHECK + '<span>' + esc(f) + '</span></li>';
-        }).join('');
+        function list(names) {
+            return '<ul class="payg-feats">' + names.map(function (f) { return '<li>' + CHECK + '<span>' + esc(f) + '</span></li>'; }).join('') + '</ul>';
+        }
+        var modules = plan.modules || [];
 
         return '<div class="payg-card" id="' + id + '">'
             + '<div>'
@@ -93,9 +93,8 @@
             + '</tbody></table>')
             + optionsHtml(plan, cur)
             + '<p class="payg-fine">' + esc(fine.join(' ')) + '</p>'
-            + (feats && plan.options.length ? '<h4 class="payg-sub">Included in every package</h4>' : '')
-            + (feats ? '<ul class="payg-feats">' + feats + '</ul>' : '')
-            + (plan.features.length > FEATURES_SHOWN ? '<button type="button" class="payg-more">Show all ' + plan.features.length + ' features</button>' : '')
+            + (plan.features.length ? list(plan.features) : '')
+            + (modules.length ? '<details class="plan-feats"><summary>' + (modules.length === 1 ? '1 module' : modules.length + ' modules') + ' included</summary>' + list(modules) + '</details>' : '')
             + '</div>'
             + '<div class="payg-calc">'
             + '<label for="' + id + '-n">Patient visits a month</label>'
@@ -144,12 +143,6 @@
         range.addEventListener('input', function () { update(range); });
         boxes.forEach(function (b) { b.addEventListener('change', function () { update(input); }); });
         update(input);
-
-        var more = card.querySelector('.payg-more');
-        if (more) more.addEventListener('click', function () {
-            card.querySelectorAll('.payg-feats li[hidden]').forEach(function (li) { li.hidden = false; });
-            more.remove();
-        });
     }
 
     function init() {
@@ -174,7 +167,8 @@
         });
         if (!section) return;
 
-        var tabs = [].slice.call(section.querySelectorAll('.product-tab'));
+        // The Custom Plan tab is the same for both models (js/custom-plan.js)
+        var tabs = [].slice.call(section.querySelectorAll('.product-tab:not([data-product="custom"])'));
         var toggle = section.querySelector('.model-toggle');
 
         // What the subscription side sells was already decided by script.js: it hides the rest
