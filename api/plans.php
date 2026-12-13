@@ -265,6 +265,30 @@ function ho_build_payg(array $plans)
             }
         }
 
+        // Modules a visitor can add, and the taxes of this plan
+        $options = [];
+        foreach ((array) ($payg['options'] ?? []) as $o) {
+            if (!is_array($o) || empty($o['id']) || trim((string) ($o['name'] ?? '')) === '') {
+                continue;
+            }
+            $options[] = [
+                'id'      => (string) $o['id'],
+                'name'    => trim((string) $o['name']),
+                'desc'    => trim(strip_tags((string) ($o['desc'] ?? ''))),
+                'group'   => trim((string) ($o['group'] ?? '')),
+                'per'     => ($o['per'] ?? '') === 'month' ? 'month' : 'visit',
+                'price'   => (float) ($o['price'] ?? 0),
+                'default' => !empty($o['default']),
+            ];
+        }
+        $taxes = null; // null: an older SaaS that does not say
+        if (isset($payg['taxes'])) {
+            $taxes = [];
+            foreach ((array) $payg['taxes'] as $t) {
+                $taxes[] = ['name' => (string) ($t['name'] ?? 'Tax'), 'rate' => (float) ($t['rate'] ?? 0)];
+            }
+        }
+
         $groups[$product][] = [
             'name'       => (string) ($pkg['name'] ?? ''),
             'desc'       => trim(strip_tags((string) ($pkg['description'] ?? ''))),
@@ -277,6 +301,9 @@ function ho_build_payg(array $plans)
             'trial_days' => (int) ($pkg['trial_period'] ?? 0),
             'signup_url' => (string) ($pkg['signup_url'] ?? ''),
             'features'   => $features,
+            'options'    => $options,
+            'param'      => (string) ($payg['options_param'] ?? 'ps_modules'),
+            'taxes'      => $taxes,
         ];
     }
 
