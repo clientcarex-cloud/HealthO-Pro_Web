@@ -1854,6 +1854,9 @@ body.demo-open { overflow: hidden; }
 .prose ol.legal-num { list-style: none; padding-left: 0; }
 .prose ol.legal-num li { position: relative; padding-left: 50px; }
 .prose ol.legal-num li::before { content: attr(data-n); position: absolute; left: 0; top: 1px; color: var(--cyan-dark); font-weight: 800; font-size: .9rem; }
+.prose ol.legal-num li li { padding-left: 4px; }
+.prose ol.legal-num li li::before { content: none; }
+.prose ol.legal-num li ul { margin: 8px 0 0; padding-left: 20px; }
 .legal-caps { font-size: .9rem; text-transform: uppercase; letter-spacing: .01em; color: var(--text-soft); }
 .legal-annex { display: inline-block; margin-top: 40px; padding: 4px 12px; border-radius: var(--r-pill); background: var(--navy); color: #fff; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; scroll-margin-top: 96px; }
 .legal-doc h2.legal-annex-h { margin-top: 8px; }

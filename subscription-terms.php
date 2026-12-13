@@ -13,7 +13,7 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
     <div class="breadcrumb"><a href="/">Home</a><span>›</span>Platform Subscription Terms</div>
     <h1>Platform Subscription <span class="text-grad">Terms</span></h1>
     <p>The terms on which clinics, diagnostic labs, hospitals and other healthcare providers subscribe to and use the HealthO Pro cloud platform.</p>
-    <p class="legal-meta">Issued by Healthocare Private Limited · Product: HealthO Pro (SaaS) · <?php legal_meta_inline($page, 'November 2026'); ?></p>
+    <p class="legal-meta">Issued by Healthocare Private Limited · Product: HealthO Pro (SaaS) · <?php legal_meta_inline($page, 'December 2026'); ?></p>
   </div>
 </header>
 
@@ -25,8 +25,8 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
       <div class="legal-cards">
         <div class="legal-card"><span class="legal-ic">✓</span><h4>Access, not ownership</h4><p>You get a subscription to use HealthO Pro for your practice. We own the software; you own your patient and business data.</p></div>
         <div class="legal-card"><span class="legal-ic">%</span><h4>99.5% uptime target</h4><p>We monitor the platform around the clock and give service credits if monthly availability drops below our commitment.</p></div>
-        <div class="legal-card"><span class="legal-ic">₹</span><h4>Simple billing</h4><p>Fees are invoiced in advance for each billing cycle. Pay within 15 days. Taxes such as GST are added as applicable.</p></div>
-        <div class="legal-card"><span class="legal-ic">↻</span><h4>Renewal &amp; exit</h4><p>Plans renew automatically unless either side gives 30 days’ notice. You can export your data before you leave.</p></div>
+        <div class="legal-card"><span class="legal-ic">₹</span><h4>Simple billing</h4><p>On Pay as you go you are billed after each month for your patient visits, and pay within 7 days. Fixed-term plans are invoiced in advance and paid within 15 days. GST is added as applicable.</p></div>
+        <div class="legal-card"><span class="legal-ic">↻</span><h4>Renewal &amp; exit</h4><p>Pay as you go runs month to month and you can stop at the end of any month. Fixed-term plans renew unless either side gives 30 days’ notice. You can export your data before you leave.</p></div>
       </div>
 
       <?php legal_framework_notice($page); ?>
@@ -66,7 +66,10 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
       <dl class="legal-terms">
         <dt>Platform</dt><dd>The HealthO Pro web and mobile applications, APIs, integrations and related documentation, as updated from time to time.</dd>
         <dt>Order Form</dt><dd>The quotation, proposal or online checkout that sets out your plan, modules, number of users or locations, fees and Subscription Term.</dd>
-        <dt>Subscription Term</dt><dd>The initial period in the Order Form plus any renewals.</dd>
+        <dt>Pay as you go Plan</dt><dd>A plan, including a Custom Plan, charged by the number of Patient Visits you register in each calendar month.</dd>
+        <dt>Fixed-term Plan</dt><dd>A plan with a set fee for a set period, such as a quarter, half-year or year.</dd>
+        <dt>Patient Visit</dt><dd>Each visit registered on the Platform under your account, at any of your locations.</dd>
+        <dt>Subscription Term</dt><dd>For a Fixed-term Plan, the initial period in the Order Form plus any renewals. For a Pay as you go Plan, the period from the day your plan starts until it is ended under Section 16.</dd>
         <dt>Authorised Users</dt><dd>Your employees, doctors, technicians and contractors whom you allow to use the Platform under your account.</dd>
         <dt>Customer Data</dt><dd>All data, including patient and Health Data, that you or your Authorised Users enter into or generate through the Platform.</dd>
         <dt>Scheduled Maintenance</dt><dd>Planned work announced at least 48 hours ahead and, wherever possible, carried out between 11:00 pm and 6:00 am IST.</dd>
@@ -76,7 +79,7 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
       <h2 id="s3"><span class="legal-n">03</span>Your subscription</h2>
       <ol class="legal-num">
         <li data-n="3.1">For the Subscription Term, we grant you a non-exclusive, non-transferable right for your Authorised Users to access and use the Platform for your internal healthcare operations, within the limits in your Order Form.</li>
-        <li data-n="3.2">You may add users, locations or modules at any time. Additions are charged pro rata for the rest of the current billing cycle. Reductions take effect at the next renewal.</li>
+        <li data-n="3.2">On a Fixed-term Plan, you may add users, locations or modules at any time. Additions are charged pro rata for the rest of the current billing cycle, and reductions take effect at the next renewal. On a Pay as you go Plan, you may add or remove the optional modules of your plan at any time. A module you add is charged from the day it is added, and one you remove is charged up to the day it is removed.</li>
         <li data-n="3.3">We continuously improve HealthO Pro and may add, change or retire features. We will not materially reduce the core functionality of your plan during a paid Subscription Term, and we will give at least 60 days’ notice before retiring a significant feature.</li>
         <li data-n="3.4">Third-party services you choose to connect (for example, payment gateways, messaging providers, lab machines, insurance portals or ABDM services) are governed by their own terms. We are not responsible for their availability or conduct.</li>
       </ol>
@@ -121,13 +124,19 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
 
       <h2 id="s7"><span class="legal-n">07</span>Fees and payment</h2>
       <ol class="legal-num">
-        <li data-n="7.1"><strong>Fees.</strong> You will pay the fees in your Order Form. Unless stated otherwise, fees are invoiced in advance for each billing cycle (monthly, quarterly or annually) and are payable within 15 days of the invoice date.</li>
-        <li data-n="7.2"><strong>Usage-based charges.</strong> Charges for SMS, WhatsApp, e-mail credits, extra storage or similar usage items are billed in advance as prepaid packs or in arrears as stated in your Order Form.</li>
-        <li data-n="7.3"><strong>Taxes.</strong> Fees do not include GST or other applicable taxes, which will be added to invoices. If the law requires you to deduct tax at source, you will give us the relevant certificate promptly.</li>
-        <li data-n="7.4"><strong>Late payment.</strong> Overdue amounts may attract interest at 1.5% per month or the maximum allowed by law, whichever is lower. If an invoice is more than 30 days overdue, we may suspend access after giving 7 days’ written notice.</li>
-        <li data-n="7.5"><strong>Price changes.</strong> We may change prices for a renewal term by giving at least 45 days’ notice before renewal. Prices are fixed during a paid term.</li>
-        <li data-n="7.6"><strong>Disputes.</strong> If you dispute an invoice in good faith, tell us within 15 days. You must pay the undisputed part on time while we resolve it together.</li>
-        <li data-n="7.7"><strong>Refunds.</strong> Fees paid are non-refundable, except where these Terms expressly provide for a refund.</li>
+        <li data-n="7.1"><strong>Fees.</strong> You will pay the fees in your Order Form. Unless the Order Form states otherwise, they are invoiced and payable as follows:
+          <ul>
+            <li><strong>Pay as you go Plans</strong> are invoiced after the end of each calendar month for the Patient Visits registered in that month, and are payable within 7 days of the invoice date. If your plan starts or ends during a month, you are billed for the visits registered in that part of the month.</li>
+            <li><strong>Fixed-term Plans</strong> are invoiced in advance for each billing cycle and are payable within 15 days of the invoice date.</li>
+          </ul>
+        </li>
+        <li data-n="7.2"><strong>How Pay as you go fees are calculated.</strong> Your fee is the number of Patient Visits in the month multiplied by the price per visit of your plan and modules. The price per visit depends on the volume slab your visits reach in that month, as shown in your Order Form or on our <a href="/pricing">pricing page</a>. Unless your plan states otherwise, the slab you reach sets one price for all visits of that month. Visits at all your locations are counted together. A visit may still be counted if it is later cancelled or deleted. You can follow your usage in your account.</li>
+        <li data-n="7.3"><strong>Messaging and other usage charges.</strong> Charges for SMS, WhatsApp, e-mail credits, extra storage or similar usage items are billed in advance as prepaid packs or in arrears as stated in your Order Form.</li>
+        <li data-n="7.4"><strong>Taxes.</strong> Fees do not include GST or other applicable taxes, which will be added to invoices. If the law requires you to deduct tax at source, you will give us the relevant certificate promptly.</li>
+        <li data-n="7.5"><strong>Late payment.</strong> Overdue amounts may attract interest at 1.5% per month or the maximum allowed by law, whichever is lower. On a Pay as you go Plan, if an invoice is not paid within the 7 days, we may suspend access until it is paid. On a Fixed-term Plan, if an invoice is more than 30 days overdue, we may suspend access after giving 7 days’ written notice.</li>
+        <li data-n="7.6"><strong>Price changes.</strong> We may change prices by giving at least 45 days’ notice. On a Fixed-term Plan, new prices apply from your next renewal, and prices are fixed during a paid term. On a Pay as you go Plan, new prices apply only from the start of a calendar month, never to a month that has already begun.</li>
+        <li data-n="7.7"><strong>Disputes.</strong> If you dispute an invoice in good faith, tell us within 15 days. You must pay the undisputed part on time while we resolve it together.</li>
+        <li data-n="7.8"><strong>Refunds.</strong> Fees paid are non-refundable, except where these Terms expressly provide for a refund.</li>
       </ol>
 
       <h2 id="s8"><span class="legal-n">08</span>Your data and privacy</h2>
@@ -176,9 +185,9 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
       <h2 id="s16"><span class="legal-n">16</span>Term, renewal and termination</h2>
       <ol class="legal-num">
         <li data-n="16.1"><strong>Term.</strong> This Agreement starts on the date you accept it and continues until all Subscription Terms have ended.</li>
-        <li data-n="16.2"><strong>Renewal.</strong> Each Subscription Term renews automatically for the same length unless either party gives written notice at least 30 days before the end of the current term.</li>
+        <li data-n="16.2"><strong>Renewal and ending your plan.</strong> A Fixed-term Plan renews automatically for the same length unless either party gives written notice at least 30 days before the end of the current term. A Pay as you go Plan continues month to month. You may end it at any time by written notice, or from your account where that option is available, with effect from the end of the current month. We may end it by giving at least 30 days’ written notice.</li>
         <li data-n="16.3"><strong>Termination for breach.</strong> Either party may end this Agreement by written notice if the other materially breaches it and does not fix the breach within 30 days of being told, or immediately if the other becomes insolvent or enters liquidation.</li>
-        <li data-n="16.4"><strong>On termination.</strong> Your access ends and all unpaid fees become due. If you end the Agreement because of our uncured breach, we will refund prepaid fees for the unused period.</li>
+        <li data-n="16.4"><strong>On termination.</strong> Your access ends and all unpaid fees become due, including fees for Patient Visits registered but not yet invoiced. If you end the Agreement because of our uncured breach, we will refund prepaid fees for the unused period.</li>
         <li data-n="16.5"><strong>Data export.</strong> For 30 days after termination, you can export your Customer Data in read-only mode. After that we will delete it as described in the Data Protection Addendum. Help with exports beyond the standard tools may be charged at our standard rates.</li>
         <li data-n="16.6"><strong>Survival.</strong> Sections on fees owed, data, intellectual property, confidentiality, indemnities, liability, law and disputes, and general terms continue after termination.</li>
       </ol>
@@ -191,7 +200,7 @@ $tel = str_replace(' ', '', PHONE_SUPPORT);
       <h2 id="s18"><span class="legal-n">18</span>General</h2>
       <dl class="legal-terms">
         <dt>Force majeure</dt><dd>Neither party is liable for delay or failure caused by events outside its reasonable control, such as natural disasters, epidemics, war, government action, widespread internet or power failures, or attacks on infrastructure providers. Payment obligations are not excused.</dd>
-        <dt>Changes to terms</dt><dd>We may update these Terms by giving at least 30 days’ notice. Changes apply from your next renewal, unless required by law sooner. Continued use after that date means you accept the update.</dd>
+        <dt>Changes to terms</dt><dd>We may update these Terms by giving at least 30 days’ notice. Changes apply from your next renewal or, on a Pay as you go Plan, from the start of the next calendar month after the notice period, unless required by law sooner. Continued use after that date means you accept the update.</dd>
         <dt>Assignment</dt><dd>Neither party may transfer this Agreement without the other’s consent, except to a successor in a merger, acquisition or sale of substantially all of its relevant business.</dd>
         <dt>Notices</dt><dd>Legal notices must be in writing and sent by email with confirmation, or by courier, to the addresses in the Order Form. Operational notices may be given in-app or by email.</dd>
         <dt>Relationship</dt><dd>The parties are independent contractors. Nothing creates a partnership, agency or employment relationship.</dd>
