@@ -378,110 +378,26 @@ function ho_build_custom(array $plans)
 }
 
 /**
- * Modules behind the feature lines of a plan card. The ready-made plans are described in
- * words ("Bed & Room Allocation") and carry no usable module list, so the words are matched
- * here. A line that is no module on its own (support, free SMS, user counts) matches nothing.
+ * Pay-as-you-go plans a visitor can start a Custom Plan from, each with those of its
+ * modules that are on offer. Same plans as ho_build_payg() shows.
  *
- * @param array $features Feature lines of the card
- * @param array $modules  Modules on offer: id => name
- * @return array          Ids, in the order of $modules
- */
-function ho_feature_modules(array $features, array $modules)
-{
-    $words = [
-        'patients'           => '~\bbilling\b|patient (history|master)~i',
-        'ip_billing'         => '~\bip billing~i',
-        'ip_discharge'       => '~discharge~i',
-        'rooms'              => '~\b(bed|rooms?)\b~i',
-        'nursing_station'    => '~nursing~i',
-        'mrecord_vitals'     => '~medical record|vitals~i',
-        'prescription'       => '~prescription~i',
-        'case_taking'        => '~case taking~i',
-        'appointments'       => '~appointment|web booking~i',
-        'follow_ups'         => '~follow[- ]?ups?\b~i',
-        'healtho_pg_enabled' => '~payment gateway~i',
-        'mis_reports'        => '~\bmis\b~i',
-        'tests_master'       => '~diagnostic orders|pathology~i',
-        'transcriptor'       => '~(pathology|radiology) reporting~i',
-        'tats'               => '~\btats?\b~i',
-        'lis_integration'    => '~machine interface|\blis\b~i',
-        'ris'                => '~\bris\b~i',
-        'dr_authorization'   => '~(doctor|dr\.?) authori[sz]ation~i',
-        'surgeries'          => '~surger~i',
-        'insurance'          => '~insurance|\btpa\b~i',
-        'token_system'       => '~\btoken~i',
-        'whatsapp'           => '~official whatsapp~i',
-        'sms_wa_email'       => '~bulk sms~i',
-        'hr'                 => '~\bhr\b|payroll~i',
-        'blood_mgmt'         => '~\bblood\b~i',
-        'shift_report'       => '~shift report~i',
-        'profitiq'           => '~profit ?iq~i',
-        'chat'               => '~team chat~i',
-        'feedback'           => '~feedback~i',
-        'inventory'          => '~inventory~i',
-        'medicines'          => '~pharmacy~i',
-        'pro_leads'          => '~\bleads\b~i',
-        'companies'          => '~corporate desk|b2b login~i',
-        'b2b_labs'           => '~b2b login~i',
-        'collection_center'  => '~\bcc login|collection cent~i',
-        'phlebotomist'       => '~home collection~i',
-        'mrs'                => '~\bmr management~i',
-        'privilege_card'     => '~privilege card~i',
-        'caller'             => '~\bcaller\b~i',
-        'todo'               => '~\bto-?do\b~i',
-        'pro_analytics'      => '~omni analytics~i',
-        'wiki'               => '~\bsops?\b~i',
-    ];
-
-    $ids = [];
-    foreach ($modules as $id => $name) {
-        foreach ($features as $f) {
-            $line = trim((string) (is_array($f) ? ($f['name'] ?? '') : $f));
-            if (strcasecmp($line, $name) === 0 || (isset($words[$id]) && preg_match($words[$id], $line))) {
-                $ids[] = (string) $id;
-                break;
-            }
-        }
-    }
-    return $ids;
-}
-
-/**
- * Ready-made plans a visitor can start a Custom Plan from, each with its modules.
- *
- * @param array $groups  Subscription cards by product, cheapest first
- * @param array $payg    Pay-as-you-go cards by product, for a product without subscriptions
+ * @param array $plans   Decoded /saas/api/plans response
  * @param array $modules Modules on offer
- * @return array         List of product/name/modules
+ * @return array         List of name/modules
  */
-function ho_custom_presets(array $groups, array $payg, array $modules)
+function ho_custom_presets(array $plans, array $modules)
 {
-    $on_offer = array_column($modules, 'name', 'id');
+    $on_offer = array_column($modules, 'id');
     $presets = [];
-    $add = function ($product, $name, array $features) use (&$presets, $on_offer) {
-        $ids = ho_feature_modules($features, $on_offer);
-        foreach ($presets as $p) {
-            if ($p['product'] === $product && $p['modules'] === $ids) {
-                return; // a second edition of the same plan, such as its trial
-            }
+    foreach ($plans as $pkg) {
+        $active = in_array(strtolower((string) ($pkg['status'] ?? '1')), ['1', 'active'], true);
+        $private = !empty($pkg['is_private']) && (string) $pkg['is_private'] !== '0';
+        if (!$active || $private || empty($pkg['payg']['slabs'])) {
+            continue;
         }
+        $ids = array_values(array_intersect($on_offer, (array) ($pkg['modules'] ?? [])));
         if ($ids) {
-            $presets[] = ['product' => $product, 'name' => $name, 'modules' => $ids];
-        }
-    };
-
-    foreach ($groups as $group) {
-        $features = []; // a plan has everything the cheaper ones have
-        foreach ($group['plans'] as $card) {
-            $features = array_merge($features, $card['features']);
-            $add($group['label'], $card['tier'], $features);
-        }
-    }
-    foreach ($payg as $key => $cards) {
-        if (empty($groups[$key])) {
-            foreach ($cards as $card) {
-                $add(strtoupper($key), $card['name'], array_merge($card['features'], $card['modules']));
-            }
+            $presets[] = ['name' => (string) ($pkg['name'] ?? ''), 'modules' => $ids];
         }
     }
     return $presets;
@@ -757,10 +673,9 @@ function ho_build_plans(array $plans, array $modulesMap, $currency, array $offer
         }
     }
 
-    $payg = ho_build_payg($plans);
     $custom = ho_build_custom($plans);
     if ($custom) {
-        $custom['presets'] = ho_custom_presets($groups, $payg['groups'] ?? [], $custom['modules']);
+        $custom['presets'] = ho_custom_presets($plans, $custom['modules']);
     }
 
     return [
@@ -773,7 +688,7 @@ function ho_build_plans(array $plans, array $modulesMap, $currency, array $offer
         'next_change_ts' => $next_change_ts,
         'offers'         => $banner_offers,
         'groups'         => empty($groups) ? new stdClass() : $groups,
-        'payg'           => $payg,
+        'payg'           => ho_build_payg($plans),
         'custom'         => $custom,
     ];
 }
