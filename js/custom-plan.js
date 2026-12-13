@@ -95,7 +95,7 @@
             + '</div>'
             + '<div class="payg-calc">'
             // The one currency symbol of this box: the amounts below go without
-            + '<h4 class="cp-title">Your price in ' + esc(currency) + '</h4>'
+            + '<h4 class="payg-title">Your price in ' + esc(currency) + '</h4>'
             + '<div class="payg-visits"><label for="cpVisits">Patient visits a month</label>'
             + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000"></div>'
             + '<input type="range" class="user-range" min="0" max="' + top + '" step="10" aria-label="Patient visits a month">'

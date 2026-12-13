@@ -105,6 +105,8 @@
             + (modules.length ? '<details class="plan-feats"><summary>' + (modules.length === 1 ? '1 module' : modules.length + ' modules') + ' included</summary>' + list(modules) + '</details>' : '')
             + '</div>'
             + '<div class="payg-calc">'
+            // The one currency symbol of this box: the amounts below go without
+            + '<h4 class="payg-title">Your price in ' + esc(cur) + '</h4>'
             + '<div class="payg-visits"><label for="' + id + '-n">Patient visits a month</label>'
             + '<input type="number" id="' + id + '-n" min="0" max="1000000" step="1" inputmode="numeric" value="1000"></div>'
             + '<input type="range" class="user-range" min="0" step="10" aria-label="Patient visits a month">'
@@ -120,8 +122,8 @@
         var last = plan.slabs.length > 1 ? plan.slabs[plan.slabs.length - 2].upto : 0;
         range.max = Math.max(5000, Math.ceil(last * 1.5 / 100) * 100);
         var boxes = [].slice.call(card.querySelectorAll('.payg-opt input')), go = card.querySelector('.payg-go');
-        function money(v) { v = Math.round(v * 100) / 100; return cur + v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
-        function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(money(amount)) + '</dd>'; }
+        function pay(v) { v = Math.round(v * 100) / 100; return v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+        function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(pay(amount)) + '</dd>'; }
 
         function update(source) {
             var visits = Math.min(1000000, Math.max(0, parseInt(source.value, 10) || 0));
@@ -135,11 +137,11 @@
                 var o = plan.options[b.dataset.i], rate = o.per === 'month' ? o.price : charge(slabsOf(o, o.price), e.chargeable).rate;
                 b.closest('.payg-opt').querySelector('.payg-opt-price').innerHTML = rate ? '+' + esc(cur) + num(rate) + '<small>per ' + o.per + '</small>' : 'Free';
             });
-            card.querySelector('.payg-total').textContent = money(e.total);
+            card.querySelector('.payg-total').textContent = pay(e.total);
             card.querySelector('.payg-how').textContent = plan.taxes ? '' : 'GST is extra.';
             card.querySelector('.payg-lines').innerHTML =
                 (e.usage || !picked.length ? line(num(e.chargeable) + (plan.free_units ? ' paid' : '') + (e.chargeable === 1 ? ' visit' : ' visits')
-                    + (plan.slab_mode === 'graduated' && plan.slabs.length > 1 ? '' : ' × ' + cur + num(e.rate)), e.usage) : '')
+                    + (plan.slab_mode === 'graduated' && plan.slabs.length > 1 ? '' : ' × ' + num(e.rate)), e.usage) : '')
                 + e.modules.map(function (m) { return line(m.name, m.amount); }).join('')
                 + (e.topup > 0.004 ? line('Up to the minimum charge', e.topup) : '');
             card.querySelector('.payg-sum').innerHTML = !e.tax.length ? ''
