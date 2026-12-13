@@ -332,8 +332,8 @@ function ho_build_payg(array $plans)
 }
 
 /**
- * The "Custom Plan" a visitor puts together from single modules. The SaaS sends it on the
- * package whose limits it uses, and works the price out again at sign-up.
+ * The "Custom Plan" a visitor puts together from single modules, each with a price per
+ * patient visit. The SaaS sends it on the package whose limits it uses.
  *
  * @param array $plans Decoded /saas/api/plans response
  * @return array|null  Null when the SaaS admin does not offer it
@@ -342,13 +342,13 @@ function ho_build_custom(array $plans)
 {
     foreach ($plans as $pkg) {
         $offer = is_array($pkg) ? ($pkg['custom_offer'] ?? null) : null;
-        if (!is_array($offer) || empty($offer['modules']) || empty($offer['months']) || empty($offer['signup_url'])) {
+        if (!is_array($offer) || empty($offer['modules']) || empty($offer['signup_url'])) {
             continue;
         }
 
         $modules = [];
         foreach ((array) $offer['modules'] as $m) {
-            if (!is_array($m) || empty($m['id']) || trim((string) ($m['name'] ?? '')) === '' || !is_numeric($m['month'] ?? null)) {
+            if (!is_array($m) || empty($m['id']) || trim((string) ($m['name'] ?? '')) === '' || !is_numeric($m['visit'] ?? null)) {
                 continue;
             }
             $modules[] = [
@@ -356,8 +356,7 @@ function ho_build_custom(array $plans)
                 'name'  => trim((string) $m['name']),
                 'desc'  => trim(strip_tags((string) ($m['desc'] ?? ''))),
                 'group' => trim((string) ($m['group'] ?? '')),
-                'month' => (float) $m['month'],
-                'year'  => is_numeric($m['year'] ?? null) ? (float) $m['year'] : null,
+                'visit' => (float) $m['visit'], // price per patient visit
             ];
         }
         $taxes = [];
@@ -368,12 +367,9 @@ function ho_build_custom(array $plans)
         return $modules ? [
             'signup_url'    => (string) $offer['signup_url'],
             'modules_param' => (string) ($offer['modules_param'] ?? 'ps_modules'),
-            'terms_param'   => (string) ($offer['terms_param'] ?? 'ps_custom'),
-            'months'        => array_values(array_map('intval', (array) $offer['months'])),
             'users'         => (int) ($offer['users'] ?? 0),
-            'user_price'    => (float) ($offer['user_price'] ?? 0),
-            'max_users'     => (int) ($offer['max_users'] ?? 0),
             'trial_days'    => (int) ($offer['trial_days'] ?? 0),
+            'grace_days'    => (int) ($offer['grace_days'] ?? 7),
             'taxes'         => $taxes,
             'modules'       => $modules,
         ] : null;
