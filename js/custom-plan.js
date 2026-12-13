@@ -31,6 +31,21 @@
         };
     }
 
+    // "Start from a plan": one tag per ready-made plan, a row per product
+    function presetTags(presets) {
+        var rows = [], byProduct = {};
+        presets.forEach(function (p, i) {
+            var single = p.product === p.name;
+            if (!byProduct[p.product]) rows.push(byProduct[p.product] = { name: p.product, html: '' });
+            byProduct[p.product].html += '<button type="button" data-p="' + i + '" aria-pressed="false" aria-label="'
+                + esc((single ? '' : p.product + ' ') + p.name + ', ' + plural(p.modules.length, 'module')) + '">'
+                + esc(single ? 'Standard' : p.name) + ' <small>' + p.modules.length + '</small></button>';
+        });
+        return !rows.length ? '' : '<div class="cp-presets" role="group" aria-label="Start from a plan">'
+            + '<p><b>Start from a plan</b> Tap one to select its modules, then add or remove any.</p>'
+            + rows.map(function (r) { return '<div><span>' + esc(r.name) + '</span>' + r.html + '</div>'; }).join('') + '</div>';
+    }
+
     function render(offer, money) {
         var groups = [], byName = {}, named = offer.modules.some(function (m) { return m.group; });
         offer.modules.forEach(function (m, i) {
@@ -43,6 +58,7 @@
         return '<div class="payg-card cp-card"><div>'
             + '<h3>Build your own plan</h3>'
             + '<p class="payg-desc">Choose only the modules you need and pay per patient visit. You can add more at any time.</p>'
+            + presetTags(offer.presets || [])
             + '<div class="cp-tools"><input type="search" placeholder="Search ' + offer.modules.length + ' modules" aria-label="Search modules">'
             + '<button type="button" class="cp-clear" hidden>Clear selection</button></div>'
             + groups.map(function (g) {
@@ -70,7 +86,7 @@
         var $ = function (s) { return panel.querySelector(s); };
         var $$ = function (s) { return [].slice.call(panel.querySelectorAll(s)); };
         var rows = $$('.payg-opt'), boxes = rows.map(function (r) { return r.querySelector('input'); });
-        var groups = $$('.cp-group'), search = $('input[type=search]');
+        var tags = $$('.cp-presets button'), groups = $$('.cp-group'), search = $('input[type=search]');
         var input = $('#cpVisits'), range = $('input[type=range]'), visits = 1000;
 
         rows.forEach(function (r, i) {
@@ -97,6 +113,13 @@
                 g.querySelector('.cp-group-head button').textContent = on.length === own.length ? 'Clear' : 'Select all';
             });
 
+            // A tag is on while the selection is exactly that plan
+            tags.forEach(function (t) {
+                var ids = offer.presets[t.dataset.p].modules;
+                t.setAttribute('aria-pressed', String(ids.length === picked.length
+                    && picked.every(function (m) { return ids.indexOf(m.id) !== -1; })));
+            });
+
             $('.payg-total').textContent = money(ready ? q.total : 0);
             $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
                 : 'a month' + (q.tax.length ? ', tax included' : '') + '. That is ' + money(q.rate) + ' per visit' + (q.tax.length ? ' before tax.' : '.');
@@ -121,6 +144,13 @@
         input.addEventListener('input', function () { setVisits(input); });
         input.addEventListener('blur', function () { input.value = visits; });
         range.addEventListener('input', function () { setVisits(range); });
+        tags.forEach(function (t) {
+            t.addEventListener('click', function () {
+                var ids = t.getAttribute('aria-pressed') === 'true' ? [] : offer.presets[t.dataset.p].modules;
+                boxes.forEach(function (b) { b.checked = ids.indexOf(offer.modules[b.dataset.i].id) !== -1; });
+                update();
+            });
+        });
         $('.cp-clear').addEventListener('click', function () { boxes.forEach(function (b) { b.checked = false; }); update(); });
         groups.forEach(function (g) {
             g.querySelector('.cp-group-head button').addEventListener('click', function () {
