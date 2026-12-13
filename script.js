@@ -1281,6 +1281,7 @@
                     }
                     var groups = data.groups || {};
                     var cur = data.currency || '₹';
+                    window.HO_PAYG = data.payg ? { currency: cur, mode: data.payg.mode, first: data.payg.default, groups: data.payg.groups || {} } : null;
 
                     // Sale offers: trust the SERVER clock for every countdown.
                     OFFERS.list = (data.offers || []).filter(function (o) {
@@ -1822,7 +1823,12 @@
         }
 
         // Build cards from the secure proxy first, then wire up the pricing interactions.
-        renderDynamicPlans(function () { initPricing(); initBrochure(); });
+        renderDynamicPlans(function () {
+            initPricing();
+            initBrochure();
+            window.HO_PRICING_READY = true;
+            document.dispatchEvent(new CustomEvent('ho:pricing-ready')); // js/payg.js takes it from here
+        });
 
         /* ---------- FAQ accordion ---------- */
         document.querySelectorAll('.faq-q').forEach(function (q) {

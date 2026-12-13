@@ -1,14 +1,14 @@
 <?php
 $page        = 'pricing';
 $title       = 'Pricing — HIMS, LIMS, CIMS & RIS/RIMS Plans | HealthO Pro';
-$description = 'HealthO Pro pricing: Startup, Business & Enterprise plans for HIMS, LIMS and CIMS — save up to 20% yearly — and pay-as-you-go RIS/RIMS at ₹5 per patient.';
+$description = 'HealthO Pro pricing: Startup, Business & Enterprise plans for HIMS, LIMS and CIMS — save up to 20% yearly — and pay-as-you-go pricing per patient.';
 $faqs = [
     'Can I switch between billing cycles?' =>
         'Yes. You can pick any billing cycle shown above and switch at renewal. Yearly billing gives the best value with up to 20% savings.',
     'Is there a setup or onboarding fee?' =>
         'Standard onboarding, configuration and data migration are included. Complex enterprise migrations may be scoped separately — your account manager will confirm upfront.',
     'How does RIS/RIMS pay-as-you-go billing work?' =>
-        'You\'re billed a simple ₹5 per patient processed through the system. There are no fixed license fees, so your cost scales directly with your imaging volume.',
+        'You\'re billed per patient processed through the system, at the price shown under the RIS / RIMS tab. There are no fixed license fees, so your cost scales directly with your imaging volume.',
     'Can I use multiple products together?' =>
         'Absolutely. HIMS, LIMS, CIMS and RIS/RIMS are built to work together. Combine modules and we\'ll provide a bundled quote tailored to your organization.',
     'Do you offer a free demo before purchase?' =>
@@ -34,6 +34,11 @@ require __DIR__ . '/partials/head.php';
   <!-- ===== SALE OFFER BANNER — filled by script.js from the SaaS "Sale Offer" module ===== -->
   <div class="container">
     <div class="offer-mount" id="offerBanner"></div>
+    <!-- Shown by js/payg.js when the SaaS sells both pricing models -->
+    <div class="model-toggle" hidden role="group" aria-label="Pricing model">
+      <button type="button" data-model="subscription" aria-pressed="true">Subscription</button>
+      <button type="button" data-model="payg" aria-pressed="false">Pay as you go</button>
+    </div>
   </div>
 
   <!-- ===== SMART CONTROL BAR — product + team size + billing cycle in one sticky row ===== -->
@@ -145,4 +150,4 @@ require __DIR__ . '/partials/head.php';
 </section>
 
     
-<?php require __DIR__ . '/partials/foot.php';
+<?php $foot_scripts[] = 'js/payg.js'; require __DIR__ . '/partials/foot.php';

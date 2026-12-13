@@ -226,6 +226,71 @@ function ho_offer_view(array $offer)
 }
 
 /**
+ * Pay-as-you-go price cards, grouped by product. The SaaS marks such a package with a
+ * `payg` object that also carries the website switches (which pricing to show, and which
+ * opens first), so the site always follows the SaaS admin.
+ *
+ * @param array $plans Decoded /saas/api/plans response
+ * @return array|null  Null when nothing is sold per visit on the website
+ */
+function ho_build_payg(array $plans)
+{
+    $groups = [];
+    $mode = 'both';
+    $default = 'subscription';
+
+    foreach ($plans as $pkg) {
+        $payg = is_array($pkg) ? ($pkg['payg'] ?? null) : null;
+        $active = in_array(strtolower((string) ($pkg['status'] ?? '1')), ['1', 'active'], true);
+        $private = !empty($pkg['is_private']) && (string) $pkg['is_private'] !== '0';
+        if (!is_array($payg) || !$active || $private || empty($payg['slabs'])) {
+            continue;
+        }
+        $product = (string) ($payg['product'] ?? '');
+        if (!in_array($product, ['hims', 'lims', 'cims', 'ris'], true)) {
+            continue;
+        }
+        $mode = (string) ($payg['website_mode'] ?? $mode);
+        $default = (string) ($payg['website_default'] ?? $default);
+
+        $slabs = [];
+        foreach ((array) $payg['slabs'] as $slab) {
+            $slabs[] = ['upto' => (int) ($slab['upto'] ?? 0), 'rate' => (float) ($slab['rate'] ?? 0)];
+        }
+        $features = [];
+        foreach ((array) ($pkg['features'] ?? []) as $f) {
+            $label = trim((string) (is_array($f) ? ($f['name'] ?? '') : $f));
+            if ($label !== '') {
+                $features[] = $label;
+            }
+        }
+
+        $groups[$product][] = [
+            'name'       => (string) ($pkg['name'] ?? ''),
+            'desc'       => trim(strip_tags((string) ($pkg['description'] ?? ''))),
+            'badge'      => (string) ($payg['badge'] ?? ''),
+            'slabs'      => $slabs,
+            'slab_mode'  => ($payg['slab_mode'] ?? '') === 'graduated' ? 'graduated' : 'volume',
+            'free_units' => (int) ($payg['free_units'] ?? 0),
+            'minimum'    => (float) ($payg['minimum'] ?? 0),
+            'grace_days' => (int) ($payg['grace_days'] ?? 7),
+            'trial_days' => (int) ($pkg['trial_period'] ?? 0),
+            'signup_url' => (string) ($pkg['signup_url'] ?? ''),
+            'features'   => $features,
+        ];
+    }
+
+    if (empty($groups) || $mode === 'subscription') {
+        return null;
+    }
+    return [
+        'mode'    => $mode === 'payg' ? 'payg' : 'both',
+        'default' => $default === 'payg' ? 'payg' : 'subscription',
+        'groups'  => $groups,
+    ];
+}
+
+/**
  * Pure transform: SaaS package list (+ module name map) -> pricing view-model.
  * Kept IO-free so it can be unit-tested in isolation.
  *
@@ -255,8 +320,8 @@ function ho_build_plans(array $plans, array $modulesMap, $currency, array $offer
         $status_val = (string) ($pkg['status'] ?? '1');
         $is_active  = ($status_val === '1' || strtolower($status_val) === 'active');
         $is_private = !empty($pkg['is_private']) && (string) $pkg['is_private'] !== '0';
-        if (!$is_active || $is_private) {
-            continue;
+        if (!$is_active || $is_private || !empty($pkg['payg'])) {
+            continue; // pay-as-you-go packages have their own cards, see ho_build_payg()
         }
 
         $group_key = ho_group_key($pkg['plan_group_name'] ?? '');
@@ -505,6 +570,7 @@ function ho_build_plans(array $plans, array $modulesMap, $currency, array $offer
         'next_change_ts' => $next_change_ts,
         'offers'         => $banner_offers,
         'groups'         => empty($groups) ? new stdClass() : $groups,
+        'payg'           => ho_build_payg($plans),
     ];
 }
 

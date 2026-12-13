@@ -16,6 +16,10 @@ function pricing_section(string $slug): void
       <h2 class="h-sec"><?= h($label) ?> plans &amp; pricing</h2>
       <p class="lead">Pay 6-monthly or yearly and save. Set your team size and we'll highlight your best-fit plan.</p>
     </div>
+    <div class="model-toggle" hidden role="group" aria-label="Pricing model">
+      <button type="button" data-model="subscription" aria-pressed="true">Subscription</button>
+      <button type="button" data-model="payg" aria-pressed="false">Pay as you go</button>
+    </div>
     <div class="billing-toggle-wrap">
       <div class="billing-toggle">
         <button data-cycle="half">6 Months</button>

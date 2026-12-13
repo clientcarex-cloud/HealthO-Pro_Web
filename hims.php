@@ -142,4 +142,5 @@ lp_demo([
 ]);
 
 lp_script();
+$foot_scripts[] = 'js/payg.js';
 require __DIR__ . '/partials/foot.php';

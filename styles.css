@@ -594,6 +594,45 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 800; line-height: 1.18; letter-
 .payg-price .big { font-size: var(--text-6xl); font-weight: 800; line-height: 1; }
 .payg-price .sub { color: rgba(255, 255, 255, .8); margin-top: 8px; }
 
+/* ---------- Pay as you go (js/payg.js) ---------- */
+.model-toggle { display: flex; width: fit-content; max-width: 100%; margin: 28px auto 14px; gap: 4px; padding: 5px; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-pill); box-shadow: var(--e1); }
+.model-toggle[hidden] { display: none; }
+.model-toggle button { padding: 11px 26px; border-radius: var(--r-pill); font-weight: 700; font-size: var(--text-base); color: var(--text-soft); transition: background .2s, color .2s; }
+.model-toggle button:not([aria-pressed="true"]):hover { color: var(--navy); background: var(--bg-soft); }
+.model-toggle button[aria-pressed="true"] { background: var(--grad-brand); color: #fff; }
+.model-toggle button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.payg-live { display: none; }
+.is-payg .payg-live, .payg-live.always { display: block; }
+.is-payg .dynamic-plans, .is-payg .offer-mount, .is-payg .pb-users, .is-payg .pb-cycle, .is-payg .pb-div,
+.is-payg .plans-toolbar, .is-payg .billing-toggle-wrap, .is-payg .user-scaler { display: none !important; }
+.payg-card { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 40px; box-shadow: var(--e2); }
+.payg-card + .payg-card { margin-top: 28px; }
+.payg-card h3 { font-size: var(--text-2xl); font-weight: 800; color: var(--navy); margin: 0 0 8px; }
+.payg-card .payg-badge { display: inline-block; margin-bottom: 12px; padding: 4px 12px; border-radius: var(--r-pill); background: var(--green-tint); color: #1B7A43; font-size: var(--text-sm); font-weight: 700; }
+.payg-card .payg-desc { color: var(--text-soft); margin: 0 0 20px; }
+.payg-slabs { width: 100%; border-collapse: collapse; }
+.payg-slabs th { text-align: left; font-size: var(--text-sm); font-weight: 600; color: var(--text-soft); padding: 8px 14px; border-bottom: 1px solid var(--line); }
+.payg-slabs td { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); color: var(--text); font-variant-numeric: tabular-nums; }
+.payg-slabs th:last-child, .payg-slabs td:last-child { text-align: right; }
+.payg-slabs td:last-child { font-weight: 700; color: var(--navy); }
+.payg-slabs tr.on td { background: var(--cyan-tint); }
+.payg-fine { margin: 14px 0 0; font-size: var(--text-sm); color: var(--text-soft); }
+.payg-feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 20px; margin: 24px 0 0; padding: 0; list-style: none; }
+.payg-feats li { display: flex; gap: 9px; font-size: var(--text-sm); color: var(--text); }
+.payg-feats svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--green-dark); }
+.payg-more { margin-top: 14px; font-weight: 700; font-size: var(--text-sm); color: var(--cyan-dark); }
+.payg-calc { background: var(--grad-hero); color: #fff; border-radius: var(--r-lg); padding: 30px; position: sticky; top: calc(var(--nav-h) + 90px); }
+.payg-calc label { display: block; font-weight: 600; margin-bottom: 10px; }
+.payg-calc input[type=number] { width: 100%; padding: 12px 16px; border: 0; border-radius: var(--r-sm); font-size: 1.35rem; font-weight: 800; color: var(--navy); background: #fff; -moz-appearance: textfield; }
+.payg-calc input[type=number]:focus-visible { outline: 3px solid var(--cyan-light); }
+.payg-calc input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+.payg-calc .user-range { margin: 18px 0 24px; }
+.payg-total { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.payg-calc p { color: rgba(255, 255, 255, .82); margin: 8px 0 0; font-size: var(--text-base); }
+.payg-calc .payg-how { min-height: 3em; }
+.payg-calc .btn { width: 100%; justify-content: center; margin-top: 22px; }
+@media (max-width: 860px) { .payg-card { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; gap: 28px; } .payg-calc { position: static; padding: 24px 20px; } .model-toggle button { padding: 10px 18px; font-size: var(--text-sm); } .payg-slabs td, .payg-slabs th { padding-left: 8px; padding-right: 8px; } }
+
 /* ---------- Forms ---------- */
 .form-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 40px; box-shadow: var(--e3); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
