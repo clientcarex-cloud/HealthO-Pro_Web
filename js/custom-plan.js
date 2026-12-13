@@ -67,7 +67,7 @@
         return { page: page, site: v.type === 'instagram' ? 'Instagram' : 'YouTube', src: v.type === 'instagram' ? page + 'embed/' : 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0' };
     }
 
-    function render(offer, money) {
+    function render(offer, currency) {
         // The slider reaches into the last slab
         var top = offer.modules.reduce(function (t, m) { return (m.slabs || []).reduce(function (x, s) { return Math.max(x, s.upto * 1.5); }, t); }, 5000);
         var groups = [], byName = {}, named = offer.modules.some(function (m) { return m.group; });
@@ -94,6 +94,8 @@
             + (offer.users ? '<p class="payg-fine">Up to ' + esc(plural(offer.users, 'user')) + '.</p>' : '')
             + '</div>'
             + '<div class="payg-calc">'
+            // The one currency symbol of this box: the amounts below go without
+            + '<h4 class="cp-title">Your price in ' + esc(currency) + '</h4>'
             + '<div class="payg-visits"><label for="cpVisits">Patient visits a month</label>'
             + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000"></div>'
             + '<input type="range" class="user-range" min="0" max="' + top + '" step="10" aria-label="Patient visits a month">'
@@ -134,7 +136,7 @@
             update();
         }
         // An amount to pay: 450.90, where a price per visit reads 0.2
-        function pay(v) { v = cents(v); return money(0).replace('0', v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })); }
+        function pay(v) { v = cents(v); return v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
         function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(pay(amount)) + '</dd>'; }
 
         function isOn(tag) { return tag.getAttribute('aria-pressed') === 'true'; }
@@ -160,12 +162,12 @@
 
             $('.payg-total').textContent = pay(ready ? q.total : 0);
             $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
-                : 'That is ' + money(q.rate) + ' per visit';
+                : 'That is ' + num(q.rate) + ' per visit';
             var slab = slabAt(offer.modules, visits);
             $('.cp-slab').textContent = slab ? 'Slab: ' + slab + ' visits' : '';
             $('.cp-count b').textContent = picked.length + ' of ' + offer.modules.length;
             $('.cp-lines tbody').innerHTML = q.lines.map(function (l) {
-                return '<tr><th scope="row">' + esc(l.name) + '</th><td>' + esc(l.rate ? money(l.rate) : 'Free') + '</td><td>' + esc(pay(l.amount)) + '</td></tr>';
+                return '<tr><th scope="row">' + esc(l.name) + '</th><td>' + esc(l.rate ? num(l.rate) : 'Free') + '</td><td>' + esc(pay(l.amount)) + '</td></tr>';
             }).join('');
             $('.payg-sum').innerHTML = !ready || !q.tax.length ? ''
                 : line('Grand Total', q.subtotal)
@@ -173,7 +175,7 @@
             $('.cp-picked').hidden = !ready;
             showMore();
             $('.cp-clear').hidden = !picked.length;
-            $('.cp-bar b').textContent = pay(ready ? q.total : 0);
+            $('.cp-bar b').textContent = money(0).replace('0', pay(ready ? q.total : 0)); // not in the box: with its symbol
             $('.cp-bar span').textContent = (picked.length ? plural(picked.length, 'module') : 'No modules') + ', see details';
 
             var url = offer.signup_url + (offer.signup_url.indexOf('?') === -1 ? '?' : '&')
@@ -288,7 +290,7 @@
 
         var section = panel.closest('section');
         function money(v) { return data.currency + num(v); }
-        panel.innerHTML = render(data.offer, money);
+        panel.innerHTML = render(data.offer, data.currency);
         wire(panel, data.offer, money);
 
         // Users, billing cycle and offers above belong to the ready-made plans
