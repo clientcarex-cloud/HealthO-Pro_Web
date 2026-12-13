@@ -94,7 +94,7 @@
             + (offer.users ? '<p class="payg-fine">Up to ' + esc(plural(offer.users, 'user')) + '.</p>' : '')
             + '</div>'
             + '<div class="payg-calc">'
-            // The one currency symbol of this box: the amounts below go without
+            // Says the currency once: only the price per visit at the end repeats it
             + '<h4 class="payg-title">Your price in ' + esc(currency) + '</h4>'
             + '<div class="payg-visits"><label for="cpVisits">Patient visits a month</label>'
             + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000"></div>'
@@ -161,8 +161,10 @@
             });
 
             $('.payg-total').textContent = pay(ready ? q.total : 0);
-            $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
-                : 'That is ' + num(q.rate) + ' per visit';
+            // What a visitor compares plans by: stands out, with its own currency symbol
+            $('.payg-how').classList.toggle('is-rate', ready);
+            $('.payg-how').innerHTML = !ready ? 'Choose a module to see your price.'
+                : 'That is <b>' + esc(money(q.rate)) + '</b> per visit';
             var slab = slabAt(offer.modules, visits);
             $('.cp-slab').textContent = slab ? 'Slab: ' + slab + ' visits' : '';
             $('.cp-count b').textContent = picked.length + ' of ' + offer.modules.length;
