@@ -89,3 +89,19 @@ function lead_form(array $o = []): void
     </form>
     <?php
 }
+
+/**
+ * The "Send us a message" form. Shown on /contact and in the visitor pop-up,
+ * so the two always ask for the same things.
+ *
+ * @param array $hidden extra hidden inputs, ['name' => 'value']
+ */
+function contact_form(array $hidden = []): void
+{
+    lead_form([
+        'hidden'   => $hidden,
+        'interest' => form_select('interest', 'Interested In', interest_options('General Enquiry'), false, 'Select a solution…'),
+        'message'  => ['placeholder' => 'How can we help you?', 'required' => true],
+        'submit'   => 'Send Message',
+    ]);
+}

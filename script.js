@@ -88,6 +88,13 @@
         };
     })();
 
+    /* ---------- Visitor pop-up: leave people who already wrote to us alone ----------
+       Set here, not in js/visitor-popup.js, because a lead can come from a page
+       that does not load the pop-up (e.g. /contact). */
+    var quietVisitorPopup = function () {
+        try { localStorage.setItem('ho_vp_quiet', String(Date.now() + 90 * 864e5)); } catch (e) { /* storage blocked */ }
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
 
         /* ---------- Demo popup: details → pick a time → confirmed ----------
@@ -463,6 +470,7 @@
                     var interest = data.get('interest') || '';
                     if (window.fbq) window.fbq('track', 'Lead', { content_name: interest });
                     if (window.gtag) window.gtag('event', 'generate_lead', { interest: interest, form: 'demo_popup' });
+                    quietVisitorPopup();
                 }
                 go(2);
             });
@@ -1937,7 +1945,7 @@
                         .then(function (r) { return r.json(); })
                         .catch(function () { return null; })
                     : Promise.resolve(null);
-                var mail = fetch('api/contact.php', { method: 'POST', body: data })
+                var mail = fetch('/api/contact.php', { method: 'POST', body: data })
                     .then(function (r) {
                         return r.json().catch(function () {
                             throw new Error('Invalid response from server.');
@@ -1961,6 +1969,8 @@
                             if (window.fbq) window.fbq('track', 'Lead', { content_name: interest });
                             if (window.gtag) window.gtag('event', 'generate_lead', { interest: interest });
                             form.reset();
+                            quietVisitorPopup();
+                            form.dispatchEvent(new CustomEvent('ho:lead-sent', { bubbles: true }));
                         } else {
                             showStatus('bad', res.message || 'Something went wrong. Please email digicarelynx@gmail.com.');
                         }

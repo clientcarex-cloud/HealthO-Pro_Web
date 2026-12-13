@@ -146,6 +146,12 @@ $demo_interest = $demo_interest ?? (PRODUCTS[$page ?? '']['short'] ?? '');
   </div>
 </div>
 
+<?php
+require __DIR__ . '/visitor-popup.php';
+if ($visitor_popup) {
+    $foot_scripts[] = 'js/visitor-popup.js';
+}
+?>
 <!-- ===== FOOTER ===== -->
 <footer class="footer">
   <div class="container">

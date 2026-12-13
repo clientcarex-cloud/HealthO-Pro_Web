@@ -70,11 +70,7 @@ require __DIR__ . '/partials/head.php';
       <div class="form-card reveal">
         <h3 class="h-card" style="margin-bottom:8px;">Send us a message</h3>
         <p style="color:var(--text-mute);font-size:.92rem;margin-bottom:24px;">Tell us a little about your needs and we'll be in touch.</p>
-        <?php lead_form([
-          'interest' => form_select('interest', 'Interested In', interest_options('General Enquiry'), false, 'Select a solution…'),
-          'message'  => ['placeholder' => 'How can we help you?', 'required' => true],
-          'submit'   => 'Send Message',
-        ]); ?>
+        <?php contact_form(); ?>
       </div>
       <div class="reveal d1">
         <span class="eyebrow">Global Presence</span>
