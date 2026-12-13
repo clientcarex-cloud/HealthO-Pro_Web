@@ -105,11 +105,11 @@
             + (modules.length ? '<details class="plan-feats"><summary>' + (modules.length === 1 ? '1 module' : modules.length + ' modules') + ' included</summary>' + list(modules) + '</details>' : '')
             + '</div>'
             + '<div class="payg-calc">'
-            + '<label for="' + id + '-n">Patient visits a month</label>'
-            + '<input type="number" id="' + id + '-n" min="0" max="1000000" step="1" inputmode="numeric" value="1000">'
+            + '<div class="payg-visits"><label for="' + id + '-n">Patient visits a month</label>'
+            + '<input type="number" id="' + id + '-n" min="0" max="1000000" step="1" inputmode="numeric" value="1000"></div>'
             + '<input type="range" class="user-range" min="0" step="10" aria-label="Patient visits a month">'
             + '<dl class="payg-lines"></dl><dl class="payg-sum"></dl>'
-            + '<div class="payg-pay"><span>Total to pay every month</span><div class="payg-total" aria-live="polite"></div></div><p class="payg-how"></p>'
+            + '<div class="payg-pay"><div><span>Total to pay every month</span><p class="payg-how"></p></div><div class="payg-total" aria-live="polite"></div></div>'
             + '<a class="btn btn-primary btn-lg payg-go" href="' + esc(link(plan.signup_url)) + '">' + (plan.trial_days ? 'Start ' + plan.trial_days + '-day free trial' : 'Get started') + '</a>'
             + '</div></div>';
     }

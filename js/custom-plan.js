@@ -83,7 +83,7 @@
             + '<h3>Build your own plan</h3>'
             + '<p class="payg-desc">Choose only the modules you need and pay per patient visit. You can add more at any time.</p>'
             + presetTags(offer.presets || [])
-            + '<div class="cp-tools"><input type="search" placeholder="Search ' + offer.modules.length + ' modules" aria-label="Search modules">'
+            + '<div class="cp-tools"><input type="search" placeholder="Search modules" aria-label="Search modules">'
             + '<button type="button" class="cp-clear" hidden>Clear selection</button></div>'
             + groups.map(function (g) {
                 return '<fieldset class="cp-group"><legend class="sr-only">' + esc(g.name) + '</legend>'
@@ -94,19 +94,19 @@
             + (offer.users ? '<p class="payg-fine">Up to ' + esc(plural(offer.users, 'user')) + '.</p>' : '')
             + '</div>'
             + '<div class="payg-calc">'
-            + '<label for="cpVisits">Patient visits a month</label>'
-            + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000">'
+            + '<div class="payg-visits"><label for="cpVisits">Patient visits a month</label>'
+            + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000"></div>'
             + '<input type="range" class="user-range" min="0" max="' + top + '" step="10" aria-label="Patient visits a month">'
-            + '<p class="cp-slab"></p>'
-            + '<div class="cp-picked" hidden><p class="cp-count"><span>Modules selected</span><b></b></p>'
+            + '<div class="cp-meta"><p class="cp-slab"></p><p class="cp-count"><span>Modules:</span> <b></b></p></div>'
+            + '<div class="cp-picked" hidden>'
             + '<div class="payg-lines cp-lines" tabindex="0" role="region" aria-label="Selected modules"><table>'
-            + '<thead><tr><th scope="col">Module name</th><th scope="col">Price <small>per visit</small></th><th scope="col">Total <small>a month</small></th></tr></thead>'
+            + '<thead><tr><th scope="col">Module name</th><th scope="col">Price<small>/visit</small></th><th scope="col">Total<small>/month</small></th></tr></thead>'
             + '<tbody></tbody></table></div><button type="button" class="cp-more" hidden></button></div><dl class="payg-sum"></dl>'
-            + '<div class="payg-pay"><span>Total to pay every month</span><div class="payg-total" aria-live="polite"></div></div><p class="payg-how"></p>'
+            + '<div class="payg-pay"><div><span>Total to pay every month</span><p class="payg-how"></p></div><div class="payg-total" aria-live="polite"></div></div>'
             + '<a class="btn btn-primary btn-lg cp-go">' + (offer.trial_days ? 'Start ' + offer.trial_days + '-day free trial' : 'Create my account') + '</a>'
             + '<p class="cp-note" role="status"></p>'
             + '</div></div>'
-            + '<div class="cp-bar"><div><b></b><span></span></div><a class="btn btn-primary cp-go">' + (offer.trial_days ? 'Free trial' : 'Create account') + '</a></div>'
+            + '<div class="cp-bar"><button type="button" class="cp-see"><b></b><span></span></button><a class="btn btn-primary cp-go">' + (offer.trial_days ? 'Free trial' : 'Create account') + '</a></div>'
             + '<dialog class="cp-about" aria-labelledby="cpAboutName"><div class="cp-about-head"><h3 id="cpAboutName"></h3><button type="button" class="cp-about-close" aria-label="Close">&times;</button></div>'
             + '<div class="cp-about-video"></div><p class="cp-about-text"></p><a class="cp-about-link" target="_blank" rel="noopener"></a>'
             + '<div class="cp-about-foot"><span></span><button type="button" class="btn btn-primary"></button></div></dialog>';
@@ -162,7 +162,7 @@
             $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
                 : 'That is ' + money(q.rate) + ' per visit';
             var slab = slabAt(offer.modules, visits);
-            $('.cp-slab').textContent = slab ? 'Price slab: ' + slab + ' visits a month' : '';
+            $('.cp-slab').textContent = slab ? 'Slab: ' + slab + ' visits' : '';
             $('.cp-count b').textContent = picked.length + ' of ' + offer.modules.length;
             $('.cp-lines tbody').innerHTML = q.lines.map(function (l) {
                 return '<tr><th scope="row">' + esc(l.name) + '</th><td>' + esc(l.rate ? money(l.rate) : 'Free') + '</td><td>' + esc(pay(l.amount)) + '</td></tr>';
@@ -174,7 +174,7 @@
             showMore();
             $('.cp-clear').hidden = !picked.length;
             $('.cp-bar b').textContent = pay(ready ? q.total : 0);
-            $('.cp-bar span').textContent = picked.length ? plural(picked.length, 'module') + ', ' + money(q.rate) + ' per visit' : 'No modules chosen';
+            $('.cp-bar span').textContent = (picked.length ? plural(picked.length, 'module') : 'No modules') + ', see details';
 
             var url = offer.signup_url + (offer.signup_url.indexOf('?') === -1 ? '?' : '&')
                 + encodeURIComponent(offer.modules_param) + '=' + picked.map(function (m) { return encodeURIComponent(m.id); }).join(',');
@@ -199,6 +199,9 @@
         more.addEventListener('click', function () {
             list.scrollTo({ top: more.dataset.end ? 0 : list.scrollTop + list.clientHeight - 80, behavior: 'smooth' });
         });
+
+        // On a phone the summary is below the long list of modules
+        $('.cp-see').addEventListener('click', function () { $('.payg-calc').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
         boxes.forEach(function (b) { b.addEventListener('change', update); });
 
@@ -270,7 +273,11 @@
         if (window.IntersectionObserver) {
             new IntersectionObserver(function (entries) {
                 $('.cp-bar').classList.toggle('off', entries[entries.length - 1].isIntersecting);
-            }, { rootMargin: '0px 0px -90px 0px' }).observe($('.payg-calc .cp-go'));
+            }, { rootMargin: '0px 0px -40px 0px' }).observe($('.payg-calc .payg-total'));
+            // The WhatsApp and "to top" buttons would cover it
+            new IntersectionObserver(function (entries) {
+                document.body.classList.toggle('cp-open', entries[entries.length - 1].isIntersecting);
+            }).observe(panel);
         }
         setVisits(input);
     }
@@ -287,9 +294,12 @@
         // Users, billing cycle and offers above belong to the ready-made plans
         tab.style.display = '';
         section.classList.add('has-custom');
-        tab.addEventListener('click', function () { tab.parentNode.scrollLeft = tab.parentNode.scrollWidth; });
         [].forEach.call(section.querySelectorAll('.product-tab'), function (t) {
-            t.addEventListener('click', function () { section.classList.toggle('is-custom', t === tab); });
+            t.addEventListener('click', function () {
+                section.classList.toggle('is-custom', t === tab);
+                var row = t.parentNode, a = t.getBoundingClientRect(), b = row.getBoundingClientRect(); // all tabs do not fit on a phone
+                row.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2;
+            });
         });
         if (ARRIVED_AT === '#tab-custom' || /[?&]pricing=custom\b/.test(location.search)) tab.click();
     }
