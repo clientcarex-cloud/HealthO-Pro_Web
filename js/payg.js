@@ -9,7 +9,7 @@
 (function () {
     'use strict';
 
-    var NAMES = { hims: 'HIMS', lims: 'LIMS', cims: 'CIMS', ris: 'RIS / RIMS' };
+    var NAMES = { hims: 'HIMS', lims: 'LIMS', cims: 'CIMS', ris: 'RIS', pms: 'PMS', bbms: 'BBMS' };
     var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
     var ARRIVED_AT = location.hash; // selecting a tab rewrites it later
 
@@ -228,7 +228,12 @@
         // Links: ?pricing=payg or ?pricing=subscription, and #plan-... opens the subscription card
         var wanted = (/[?&]pricing=(payg|subscription)\b/.exec(location.search) || [])[1];
         if (!wanted && /^#plan-/.test(ARRIVED_AT)) wanted = 'subscription';
+        // #tab-pms: script.js could not open a tab that was still hidden
+        var product = (/^#tab-(\w+)$/.exec(ARRIVED_AT) || [])[1];
+        var tab = tabs.filter(function (t) { return t.dataset.product === product; })[0];
+        if (!wanted && soldPerVisit[product] && !bySubscription[product]) wanted = 'payg';
         apply(!both ? 'payg' : (wanted || data.first || 'subscription'));
+        if (tab && tab.style.display !== 'none' && !tab.classList.contains('active')) tab.click();
     }
 
     if (window.HO_PRICING_READY) init();

@@ -113,6 +113,9 @@ function ho_period_months($invoice)
     return (int) $recurring;
 }
 
+/** Products that can be sold per visit. Each has a tab and a panel in pricing.php. */
+const HO_PAYG_PRODUCTS = ['hims', 'lims', 'cims', 'ris', 'pms', 'bbms'];
+
 /** Map a plan group name to one of the website product keys, or null if not HIMS/LIMS/CIMS. */
 function ho_group_key($group_name)
 {
@@ -273,7 +276,7 @@ function ho_build_payg(array $plans)
             continue;
         }
         $product = (string) ($payg['product'] ?? '');
-        if (!in_array($product, ['hims', 'lims', 'cims', 'ris'], true)) {
+        if (!in_array($product, HO_PAYG_PRODUCTS, true)) {
             continue;
         }
         $mode = (string) ($payg['website_mode'] ?? $mode);

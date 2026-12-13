@@ -7,10 +7,10 @@ $faqs = [
         'Yes. You can pick any billing cycle shown above and switch at renewal. Yearly billing gives the best value with up to 20% savings.',
     'Is there a setup or onboarding fee?' =>
         'Standard onboarding, configuration and data migration are included. Complex enterprise migrations may be scoped separately — your account manager will confirm upfront.',
-    'How does RIS/RIMS pay-as-you-go billing work?' =>
-        'You\'re billed per patient processed through the system, at the price shown under the RIS / RIMS tab. There are no fixed license fees, so your cost scales directly with your imaging volume.',
+    'How does RIS pay-as-you-go billing work?' =>
+        'You\'re billed per patient processed through the system, at the price shown under the RIS tab. There are no fixed license fees, so your cost scales directly with your imaging volume.',
     'Can I use multiple products together?' =>
-        'Absolutely. HIMS, LIMS, CIMS and RIS/RIMS are built to work together. Combine modules and we\'ll provide a bundled quote tailored to your organization.',
+        'Absolutely. HIMS, LIMS, CIMS and RIS are built to work together. Combine modules and we\'ll provide a bundled quote tailored to your organization.',
     'Do you offer a free demo before purchase?' =>
         'Yes — book a free, no-obligation demo and our team will walk you through the platform configured for your use case.',
 ];
@@ -51,7 +51,10 @@ require __DIR__ . '/partials/head.php';
           <a href="#tab-hims" id="tab-hims" class="product-tab active" data-product="hims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>HIMS</a>
           <a href="#tab-lims" id="tab-lims" class="product-tab" data-product="lims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-4 8a2 2 0 0 0 2 3h8a2 2 0 0 0 2-3l-4-8V3"/><path d="M7 14h10"/></svg>LIMS</a>
           <a href="#tab-cims" id="tab-cims" class="product-tab" data-product="cims"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>CIMS</a>
-          <a href="#tab-ris" id="tab-ris" class="product-tab" data-product="ris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg>RIS / RIMS</a>
+          <a href="#tab-ris" id="tab-ris" class="product-tab" data-product="ris"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18M3 12h18"/></svg>RIS</a>
+          <!-- Shown by js/payg.js when the SaaS has a plan for them -->
+          <a href="#tab-pms" id="tab-pms" class="product-tab" data-product="pms" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a5 5 0 0 0-7-7l-10 10a5 5 0 0 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>PMS</a>
+          <a href="#tab-bbms" id="tab-bbms" class="product-tab" data-product="bbms" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3s7 7.2 7 12a7 7 0 0 1-14 0c0-4.8 7-12 7-12Z"/></svg>BBMS</a>
           <!-- Shown by js/custom-plan.js when the SaaS offers it -->
           <a href="#tab-custom" id="tab-custom" class="product-tab" data-product="custom" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg>Custom Plan</a>
         </div>
@@ -99,10 +102,10 @@ require __DIR__ . '/partials/head.php';
       <div id="plan-ris-payg" class="payg">
         <div>
           <span class="eyebrow">Pay-As-You-Go</span>
-          <h3 class="h-sec" style="margin-bottom:14px;"><a href="#plan-ris-payg" style="color:inherit;text-decoration:none;">RIS / RIMS — billed per patient</a></h3>
+          <h3 class="h-sec" style="margin-bottom:14px;"><a href="#plan-ris-payg" style="color:inherit;text-decoration:none;">RIS — billed per patient</a></h3>
           <p style="color:var(--text-soft);margin-bottom:22px;">Get the complete Radiology Information System with no fixed license fees. You only pay for the patients you process — pricing that scales naturally with your imaging volume.</p>
           <ul class="checks">
-            <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>All core RIS/RIMS features included</span></li>
+            <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>All core RIS features included</span></li>
             <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>Scheduling, DICOM &amp; templated reporting</span></li>
             <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>Free onboarding &amp; 24×7 support</span></li>
             <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>No long-term lock-in</span></li>
@@ -116,6 +119,10 @@ require __DIR__ . '/partials/head.php';
         </div>
       </div>
     </div>
+
+    <!-- ===== PMS AND BBMS PANELS — filled by js/payg.js ===== -->
+    <div class="price-panel" id="panel-pms"></div>
+    <div class="price-panel" id="panel-bbms"></div>
 
     <!-- ===== CUSTOM PLAN PANEL — filled by js/custom-plan.js ===== -->
     <div class="price-panel" id="panel-custom"></div>

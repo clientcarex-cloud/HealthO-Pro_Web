@@ -1659,7 +1659,7 @@
                 if (linkedBtn && linkedBtn.style.display !== 'none') setBilling(billingMatch[1]);
             }
             var hash = fullHash.replace(/-(year|half|quarter)$/, '');
-            var productMatch = hash.match(/-(hims|lims|cims|ris)/);
+            var productMatch = hash.match(/-(hims|lims|cims|ris|pms|bbms)/);
             if (productMatch) {
                 var tabToActivate = document.querySelector('.product-tab[data-product="' + productMatch[1] + '"]');
                 if (tabToActivate && tabToActivate.style.display === 'none') tabToActivate = null; // product no longer sold
@@ -1691,7 +1691,7 @@
             var buttons = document.querySelectorAll('.js-brochure');
             if (!buttons.length) return;
 
-            var GROUP_NAMES = { hims: 'HIMS', lims: 'LIMS', cims: 'CIMS', ris: 'RIS / RIMS' };
+            var GROUP_NAMES = { hims: 'HIMS', lims: 'LIMS', cims: 'CIMS', ris: 'RIS' };
             var GROUP_LONG = {
                 hims: 'Hospital Information Management System',
                 lims: 'Laboratory Information Management System',
@@ -2009,7 +2009,7 @@
                 var el = document.querySelector(targetId);
                 if (el) { 
                     e.preventDefault(); 
-                    var productMatch = targetId.match(/-(hims|lims|cims|ris)/);
+                    var productMatch = targetId.match(/-(hims|lims|cims|ris|pms|bbms)/);
                     if (productMatch) {
                         var tabToActivate = document.querySelector('.product-tab[data-product="' + productMatch[1] + '"]');
                         if (tabToActivate) tabToActivate.click();
