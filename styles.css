@@ -654,11 +654,6 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 800; line-height: 1.18; letter-
 .cp-info::after { content: ""; position: absolute; inset: -10px; }
 .cp-info:hover { background: var(--cyan-dark); color: #fff; }
 .cp-info:focus-visible, .cp-about-close:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.cp-card .cp-guide { margin: 0 0 22px; }
-.cp-guide ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 24px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
-.cp-card .cp-guide li { display: block; counter-increment: step; position: relative; padding-left: 36px; font-size: var(--text-sm); line-height: 1.5; color: var(--text-soft); }
-.cp-guide li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 25px; height: 25px; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; line-height: 25px; text-align: center; }
-.cp-card .cp-guide li b { display: block; color: var(--navy); }
 .cp-about { width: min(600px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 22px; border: 0; border-radius: var(--r-md); background: var(--white); color: var(--text); overflow: auto; }
 .cp-about::backdrop { background: rgba(10, 20, 45, .6); }
 .cp-about-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 14px; }

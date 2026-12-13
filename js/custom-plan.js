@@ -70,19 +70,6 @@
             }).join('') + '</div>';
     }
 
-    // How to use the tab
-    function guide(offer) {
-        var steps = [
-            [(offer.presets || []).length ? 'Start from a plan, or from zero' : 'Choose your modules',
-                (offer.presets || []).length ? 'Tap a ready-made plan to select its modules, then tick or untick any. Or tick modules one by one.' : 'Tick the ones you need. Search finds a module by name.'],
-            ['Enter your patient visits', 'Type how many visits you register in a month, or drag the slider. Higher volumes have lower prices per visit.'],
-            ['Check the total', 'See the price and monthly total of each module you selected' + (offer.taxes.length ? ', with ' + offer.taxes.map(function (t) { return t.name; }).join(' and ') + ' added' : '') + '.'],
-            [offer.trial_days ? 'Start your free trial' : 'Create your account', 'Your account opens with exactly these modules. ' + (offer.trial_days ? 'After ' + plural(offer.trial_days, 'day') + ', you' : 'You') + ' pay monthly for the visits you register.']
-        ];
-        if (offer.modules.some(about)) steps.splice(1, 0, ['Read about a module', 'Tap the i next to a module to see what it does and watch its video.']);
-        return '<details class="plan-feats cp-guide"><summary>How to build your plan</summary><ol>'
-            + steps.map(function (s) { return '<li><b>' + esc(s[0]) + '</b>' + esc(s[1]) + '</li>'; }).join('') + '</ol></details>';
-    }
     function about(m) { return !!(m.info || m.video); }
 
     // Where a module's video plays, and where it opens in a new tab
@@ -106,7 +93,6 @@
         return '<div class="payg-card cp-card"><div>'
             + '<h3>Build your own plan</h3>'
             + '<p class="payg-desc">Choose only the modules you need and pay per patient visit. You can add more at any time.</p>'
-            + guide(offer)
             + presetTags(offer.presets || [])
             + '<div class="cp-tools"><input type="search" placeholder="Search ' + offer.modules.length + ' modules" aria-label="Search modules">'
             + '<button type="button" class="cp-clear" hidden>Clear selection</button></div>'
@@ -213,12 +199,6 @@
         }
 
         boxes.forEach(function (b) { b.addEventListener('change', update); });
-
-        // The guide stays the way the visitor left it
-        var how = $('.cp-guide'), KEY = 'ho_custom_guide';
-        how.open = window.innerWidth > 720; // on a phone it would push the modules far down
-        try { var last = localStorage.getItem(KEY); if (last) how.open = last === 'open'; } catch (e) { }
-        how.addEventListener('toggle', function () { try { localStorage.setItem(KEY, how.open ? 'open' : 'closed'); } catch (e) { } });
 
         // The "i" of a module: its text and video, and a button to select it
         var box = $('.cp-about'), shown = 0;
