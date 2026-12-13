@@ -21,11 +21,12 @@
     function num(v) { return Number(v).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
     function link(url) { return /^https?:\/\//i.test(url) ? url : 'contact'; }
 
-    // Same rules as the SaaS billing engine (perfex_saas_payg_calculate)
-    function estimate(plan, visits, picked) {
-        var n = Math.max(0, visits - plan.free_units), from = 1, stepped = 0, reached = 0;
-        for (var i = 0; i < plan.slabs.length; i++) {
-            var s = plan.slabs[i];
+    // Same rules as the SaaS billing engine (perfex_saas_payg_calculate). n: visits to pay for.
+    // By volume, the slab reached sets one price for all; graduated, each slab counts at its own.
+    function charge(slabs, n, graduated) {
+        var from = 1, stepped = 0, reached = 0;
+        for (var i = 0; i < slabs.length; i++) {
+            var s = slabs[i];
             if (n >= from) {
                 reached = i;
                 stepped += ((s.upto ? Math.min(n, s.upto) : n) - from + 1) * s.rate;
@@ -33,16 +34,23 @@
             if (!s.upto) break;
             from = s.upto + 1;
         }
-        var usage = plan.slab_mode === 'graduated' ? stepped : n * plan.slabs[reached].rate;
+        return { slab: reached, rate: slabs[reached].rate, amount: graduated ? stepped : n * slabs[reached].rate };
+    }
+    /** A module has slabs, or one price for any number of visits. */
+    function slabsOf(module, price) { return module.slabs && module.slabs.length ? module.slabs : [{ upto: 0, rate: price }]; }
+    window.HO_SLABS = { charge: charge, of: slabsOf }; // for js/custom-plan.js
+
+    function estimate(plan, visits, picked) {
+        var n = Math.max(0, visits - plan.free_units), graduated = plan.slab_mode === 'graduated';
+        var base = charge(plan.slabs, n, graduated), usage = base.amount, reached = base.slab;
         var modules = picked.map(function (o) {
-            var amount = o.price * (o.per === 'month' ? 1 : n);
-            return { name: o.name, amount: amount, per: o.per, price: o.price };
+            return { name: o.name, amount: o.per === 'month' ? o.price : charge(slabsOf(o, o.price), n, graduated).amount };
         });
         var sum = modules.reduce(function (t, m) { return t + m.amount; }, usage);
         var subtotal = Math.max(plan.minimum, sum);
         var tax = (plan.taxes || []).map(function (t) { return { name: t.name + ' ' + num(t.rate) + '%', amount: subtotal * t.rate / 100 }; });
         return {
-            slab: reached, rate: plan.slabs[reached].rate, chargeable: n, usage: usage, modules: modules, topup: subtotal - sum, tax: tax,
+            slab: reached, rate: plan.slabs[reached].rate, chargeable: n, usage: usage, modules: modules, topup: subtotal - sum, subtotal: subtotal, tax: tax,
             total: tax.reduce(function (t, x) { return t + x.amount; }, subtotal)
         };
     }
@@ -61,7 +69,7 @@
             if (!byName[name]) groups.push(byName[name] = { name: name, html: '' });
             byName[name].html += '<label class="payg-opt"><input type="checkbox" data-i="' + i + '"' + (o['default'] ? ' checked' : '') + '>'
                 + '<span class="payg-opt-text"><b>' + esc(o.name) + '</b>' + (o.desc ? '<small>' + esc(o.desc) + '</small>' : '') + '</span>'
-                + '<span class="payg-opt-price">' + (o.price ? '+' + esc(cur) + num(o.price) + '<small>per ' + o.per + '</small>' : 'Free') + '</span></label>';
+                + '<span class="payg-opt-price"></span></label>';
         });
         return '<h4 class="payg-sub">Add the modules you need</h4>'
             + groups.map(function (g) { return '<fieldset class="payg-opts"><legend' + (g.name ? '' : ' class="sr-only"') + '>' + esc(g.name || 'Modules') + '</legend>' + g.html + '</fieldset>'; }).join('');
@@ -100,9 +108,8 @@
             + '<label for="' + id + '-n">Patient visits a month</label>'
             + '<input type="number" id="' + id + '-n" min="0" max="1000000" step="1" inputmode="numeric" value="1000">'
             + '<input type="range" class="user-range" min="0" step="10" aria-label="Patient visits a month">'
-            + '<div class="payg-total" aria-live="polite"></div>'
-            + '<p class="payg-how"></p>'
-            + '<dl class="payg-lines"></dl>'
+            + '<dl class="payg-lines"></dl><dl class="payg-sum"></dl>'
+            + '<div class="payg-pay"><span>Total to pay every month</span><div class="payg-total" aria-live="polite"></div></div><p class="payg-how"></p>'
             + '<a class="btn btn-primary btn-lg payg-go" href="' + esc(link(plan.signup_url)) + '">' + (plan.trial_days ? 'Start ' + plan.trial_days + '-day free trial' : 'Get started') + '</a>'
             + '</div></div>';
     }
@@ -113,7 +120,7 @@
         var last = plan.slabs.length > 1 ? plan.slabs[plan.slabs.length - 2].upto : 0;
         range.max = Math.max(5000, Math.ceil(last * 1.5 / 100) * 100);
         var boxes = [].slice.call(card.querySelectorAll('.payg-opt input')), go = card.querySelector('.payg-go');
-        function money(v) { return cur + num(Math.round(v * 100) / 100); }
+        function money(v) { v = Math.round(v * 100) / 100; return cur + v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
         function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(money(amount)) + '</dd>'; }
 
         function update(source) {
@@ -124,14 +131,20 @@
 
             var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return plan.options[b.dataset.i]; });
             var e = estimate(plan, visits, picked);
+            boxes.forEach(function (b) { // the price of each module in the slab reached
+                var o = plan.options[b.dataset.i], rate = o.per === 'month' ? o.price : charge(slabsOf(o, o.price), e.chargeable).rate;
+                b.closest('.payg-opt').querySelector('.payg-opt-price').innerHTML = rate ? '+' + esc(cur) + num(rate) + '<small>per ' + o.per + '</small>' : 'Free';
+            });
             card.querySelector('.payg-total').textContent = money(e.total);
-            card.querySelector('.payg-how').textContent = 'a month' + (e.tax.length ? ', tax included' : plan.taxes ? '' : ' plus GST');
+            card.querySelector('.payg-how').textContent = plan.taxes ? '' : 'GST is extra.';
             card.querySelector('.payg-lines').innerHTML =
                 (e.usage || !picked.length ? line(num(e.chargeable) + (plan.free_units ? ' paid' : '') + (e.chargeable === 1 ? ' visit' : ' visits')
                     + (plan.slab_mode === 'graduated' && plan.slabs.length > 1 ? '' : ' × ' + cur + num(e.rate)), e.usage) : '')
                 + e.modules.map(function (m) { return line(m.name, m.amount); }).join('')
-                + (e.topup > 0.004 ? line('Up to the minimum charge', e.topup) : '')
-                + e.tax.map(function (t) { return line(t.name, t.amount); }).join('');
+                + (e.topup > 0.004 ? line('Up to the minimum charge', e.topup) : '');
+            card.querySelector('.payg-sum').innerHTML = !e.tax.length ? ''
+                : line('Price before ' + (plan.taxes.length === 1 ? plan.taxes[0].name : 'tax'), e.subtotal)
+                    + e.tax.map(function (t) { return line(t.name, t.amount); }).join('');
             if (plan.options.length && /^https?:/i.test(plan.signup_url)) {
                 go.href = plan.signup_url + (plan.signup_url.indexOf('?') === -1 ? '?' : '&') + encodeURIComponent(plan.param) + '='
                     + picked.map(function (o) { return encodeURIComponent(o.id); }).join(',');

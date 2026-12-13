@@ -1,7 +1,7 @@
 /**
  * "Custom Plan" tab of the pricing page: tick the modules you need, see the price, and sign
- * up with exactly those. Every module has one price per patient visit, set in the SaaS admin
- * and sent through api/plans.php; without an offer there, the tab stays hidden.
+ * up with exactly those. Every module has a price per patient visit for each slab of monthly
+ * visits, set in the SaaS admin and sent through api/plans.php; without an offer there, the tab stays hidden.
  *
  * The sign-up link carries only the choice. The bill is made by the SaaS.
  */
@@ -20,13 +20,28 @@
     function num(v) { return Number(cents(v)).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
     function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
 
+    /** Price per visit of a module at this number of visits a month (js/payg.js loads first) */
+    function rateAt(m, visits) { return window.HO_SLABS.charge(window.HO_SLABS.of(m, m.visit), visits).rate; }
+    function sumAt(modules, visits) { return cents(modules.reduce(function (t, m) { return t + rateAt(m, visits); }, 0)); }
+
+    /** The next number of visits from which the chosen modules cost less per visit, or null. */
+    function cheaperFrom(picked, visits) {
+        var now = sumAt(picked, visits), starts = [];
+        picked.forEach(function (m) { (m.slabs || []).forEach(function (s) { if (s.upto >= visits && s.upto) starts.push(s.upto + 1); }); });
+        starts.sort(function (a, b) { return a - b; });
+        for (var i = 0; i < starts.length; i++) {
+            if (sumAt(picked, starts[i]) < now) return { visits: starts[i], rate: sumAt(picked, starts[i]) };
+        }
+        return null;
+    }
+
     // Same rules as the SaaS billing engine (perfex_saas_payg_calculate)
     function quote(offer, picked, visits) {
-        var lines = picked.map(function (m) { return { name: m.name, amount: cents(m.visit * visits) }; });
+        var lines = picked.map(function (m) { return { name: m.name, amount: cents(rateAt(m, visits) * visits) }; });
         var subtotal = cents(lines.reduce(function (t, l) { return t + l.amount; }, 0));
         var tax = offer.taxes.map(function (t) { return { name: t.name + ' ' + num(t.rate) + '%', amount: subtotal * t.rate / 100 }; });
         return {
-            lines: lines, tax: tax, rate: picked.reduce(function (t, m) { return t + m.visit; }, 0),
+            lines: lines, subtotal: subtotal, tax: tax, rate: sumAt(picked, visits), next: cheaperFrom(picked, visits),
             total: tax.reduce(function (t, x) { return t + x.amount; }, subtotal)
         };
     }
@@ -42,6 +57,8 @@
     }
 
     function render(offer, money) {
+        // The slider reaches into the last slab
+        var top = offer.modules.reduce(function (t, m) { return (m.slabs || []).reduce(function (x, s) { return Math.max(x, s.upto * 1.5); }, t); }, 5000);
         var groups = [], byName = {}, named = offer.modules.some(function (m) { return m.group; });
         offer.modules.forEach(function (m, i) {
             var name = m.group || (named ? 'More modules' : 'Modules');
@@ -64,13 +81,15 @@
             + '<p class="cp-none" hidden>No module matches your search.</p>'
             + '<p class="payg-fine">' + esc((offer.users ? 'Up to ' + plural(offer.users, 'user') + '. ' : '')
                 + 'Billed monthly for the visits you register, with ' + plural(offer.grace_days, 'day') + ' of grace to pay.'
+                + (offer.modules.some(function (m) { return m.slabs && m.slabs.length; }) ? ' Your visits in a month set the price for all of them: more visits, lower price.' : '')
                 + (offer.taxes.length ? ' Module prices are before tax.' : '')) + '</p>'
             + '</div>'
             + '<div class="payg-calc">'
             + '<label for="cpVisits">Patient visits a month</label>'
             + '<input type="number" id="cpVisits" min="0" max="' + MAX_VISITS + '" step="1" inputmode="numeric" value="1000">'
-            + '<input type="range" class="user-range" min="0" max="5000" step="10" aria-label="Patient visits a month">'
-            + '<div class="payg-total" aria-live="polite"></div><p class="payg-how"></p><dl class="payg-lines"></dl>'
+            + '<input type="range" class="user-range" min="0" max="' + top + '" step="10" aria-label="Patient visits a month">'
+            + '<dl class="payg-lines"></dl><dl class="payg-sum"></dl>'
+            + '<div class="payg-pay"><span>Total to pay every month</span><div class="payg-total" aria-live="polite"></div></div><p class="payg-how"></p>'
             + '<a class="btn btn-primary btn-lg cp-go">' + (offer.trial_days ? 'Start ' + offer.trial_days + '-day free trial' : 'Create my account') + '</a>'
             + '<p class="cp-note" role="status"></p>'
             + '</div></div>'
@@ -83,19 +102,25 @@
         var rows = $$('.payg-opt'), boxes = rows.map(function (r) { return r.querySelector('input'); });
         var tags = $$('.cp-presets button'), groups = $$('.cp-group'), search = $('input[type=search]');
         var input = $('#cpVisits'), range = $('input[type=range]'), visits = 1000, plan = null;
+        var taxName = offer.taxes.length === 1 ? offer.taxes[0].name : 'tax';
 
-        rows.forEach(function (r, i) {
-            var p = offer.modules[i].visit;
-            r.querySelector('.payg-opt-price').innerHTML = p ? esc(money(p)) + '<small>per visit</small>' : 'Free';
-        });
+        function showPrices() {
+            rows.forEach(function (r, i) {
+                var p = rateAt(offer.modules[i], visits);
+                r.querySelector('.payg-opt-price').innerHTML = p ? esc(money(p)) + '<small>per visit</small>' : 'Free';
+            });
+        }
         function setVisits(source) {
             visits = Math.min(MAX_VISITS, Math.max(0, parseInt(source.value, 10) || 0));
             if (source !== input) input.value = visits;
             if (source !== range) range.value = visits;
             range.style.setProperty('--fill', Math.min(100, visits / range.max * 100) + '%');
+            showPrices();
             update();
         }
-        function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(money(amount)) + '</dd>'; }
+        // An amount to pay: 450.90, where a price per visit reads 0.2
+        function pay(v) { v = cents(v); return money(0).replace('0', v.toLocaleString('en-IN', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })); }
+        function line(label, amount) { return '<dt>' + esc(label) + '</dt><dd>' + esc(pay(amount)) + '</dd>'; }
 
         function update() {
             var picked = boxes.filter(function (b) { return b.checked; }).map(function (b) { return offer.modules[b.dataset.i]; });
@@ -103,7 +128,7 @@
 
             groups.forEach(function (g) {
                 var own = [].slice.call(g.querySelectorAll('input')), on = own.filter(function (b) { return b.checked; });
-                var sum = on.reduce(function (t, b) { return t + offer.modules[b.dataset.i].visit; }, 0);
+                var sum = sumAt(on.map(function (b) { return offer.modules[b.dataset.i]; }), visits);
                 g.querySelector('em').textContent = on.length ? on.length + ' of ' + own.length + ' · ' + money(sum) + ' per visit' : '';
                 g.querySelector('.cp-group-head button').textContent = on.length === own.length ? 'Clear' : 'Select all';
             });
@@ -116,15 +141,18 @@
                     && picked.every(function (m) { return ids.indexOf(m.id) !== -1; })));
             });
 
-            $('.payg-total').textContent = money(ready ? q.total : 0);
+            $('.payg-total').textContent = pay(ready ? q.total : 0);
             $('.payg-how').textContent = !ready ? 'Choose a module to see your price.'
-                : 'a month' + (q.tax.length ? ', tax included' : '') + '. That is ' + money(q.rate) + ' per visit' + (q.tax.length ? ' before tax.' : '.');
+                : 'That is ' + money(q.rate) + ' per visit' + (q.tax.length ? ' before ' + taxName + '.' : '.')
+                    + (q.next ? ' From ' + num(q.next.visits) + ' visits a month: ' + money(q.next.rate) + '.' : '');
             $('.payg-lines').innerHTML = !ready ? ''
-                : q.lines.map(function (l) { return line(l.name, l.amount); }).join('')
+                : q.lines.map(function (l) { return line(l.name, l.amount); }).join('');
+            $('.payg-sum').innerHTML = !ready || !q.tax.length ? ''
+                : line('Price before ' + taxName, q.subtotal)
                     + q.tax.map(function (t) { return line(t.name, t.amount); }).join('');
             $('.payg-lines').hidden = !ready;
             $('.cp-clear').hidden = !picked.length;
-            $('.cp-bar b').textContent = money(ready ? q.total : 0);
+            $('.cp-bar b').textContent = pay(ready ? q.total : 0);
             $('.cp-bar span').textContent = picked.length ? plural(picked.length, 'module') + ', ' + money(q.rate) + ' per visit' : 'No modules chosen';
 
             var url = offer.signup_url + (offer.signup_url.indexOf('?') === -1 ? '?' : '&')

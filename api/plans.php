@@ -226,6 +226,21 @@ function ho_offer_view(array $offer)
 }
 
 /**
+ * Prices of one module by monthly visits: [{upto, rate}], upto 0 meaning "and above".
+ * Empty when the price is the same for any number of visits, or from an older SaaS.
+ */
+function ho_module_slabs($raw)
+{
+    $slabs = [];
+    foreach (is_array($raw) ? $raw : [] as $slab) {
+        if (is_array($slab) && is_numeric($slab['rate'] ?? null)) {
+            $slabs[] = ['upto' => (int) ($slab['upto'] ?? 0), 'rate' => (float) $slab['rate']];
+        }
+    }
+    return count($slabs) > 1 ? $slabs : [];
+}
+
+/**
  * Pay-as-you-go price cards, grouped by product. The SaaS marks such a package with a
  * `payg` object that also carries the website switches (which pricing to show, and which
  * opens first), so the site always follows the SaaS admin.
@@ -291,6 +306,7 @@ function ho_build_payg(array $plans)
                 'group'   => trim((string) ($o['group'] ?? '')),
                 'per'     => ($o['per'] ?? '') === 'month' ? 'month' : 'visit',
                 'price'   => (float) ($o['price'] ?? 0),
+                'slabs'   => ho_module_slabs($o['slabs'] ?? null),
                 'default' => !empty($o['default']),
             ];
         }
@@ -356,7 +372,8 @@ function ho_build_custom(array $plans)
                 'name'  => trim((string) $m['name']),
                 'desc'  => trim(strip_tags((string) ($m['desc'] ?? ''))),
                 'group' => trim((string) ($m['group'] ?? '')),
-                'visit' => (float) $m['visit'], // price per patient visit
+                'visit' => (float) $m['visit'], // price per patient visit, in the first slab
+                'slabs' => ho_module_slabs($m['slabs'] ?? null),
             ];
         }
         $taxes = [];
