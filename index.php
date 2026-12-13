@@ -12,7 +12,7 @@ $faqs = [
     'Can HIMS, LIMS, CIMS and RIS be used together?' =>
         'Yes. The products are modular and integrated — for example, HIMS has built-in LIMS and RIS integration for orders, results and reports. You can start with one product and add others as you grow.',
     'How much does HealthO Pro cost?' =>
-        'HIMS, LIMS and CIMS are offered in Startup, Business and Enterprise plans with a choice of billing cycles, and yearly billing saves up to 20%. RIS/RIMS is pay-as-you-go at ₹5 per patient. See the pricing page for current plans.',
+        'You pay per patient visit, billed monthly, with no fixed licence fee. The price per visit depends on the product and goes down as your monthly visits go up. You can also build a Custom Plan with only the modules you need. See the pricing page for current prices and a calculator.',
     'How long has Healthocare Private Limited been in business?' =>
         'Since 2011. The company started as Hallys IT, expanded as IncraSoft Private Limited in 2015, and became Healthocare Private Limited in 2023.',
     'Does HealthO Pro offer a free demo and support?' =>
@@ -21,6 +21,7 @@ $faqs = [
 require __DIR__ . '/partials/lead-form.php';
 require __DIR__ . '/partials/contact-strip.php';
 require_once __DIR__ . '/partials/clients-data.php';
+require_once __DIR__ . '/partials/reels.php';
 require __DIR__ . '/partials/head.php';
 ?>
 <!-- ===== HERO ===== -->
@@ -217,35 +218,7 @@ require __DIR__ . '/partials/head.php';
 </section>
 
 <!-- ===== TESTIMONIALS PREVIEW ===== -->
-<section class="section section--soft">
-  <div class="container">
-    <div class="sec-head reveal">
-      <span class="eyebrow">Client Success</span>
-      <h2 class="h-sec">Loved by healthcare teams</h2>
-      <p class="lead">Real results from hospitals, laboratories and clinics that run on HealthO Pro.</p>
-    </div>
-    <div class="grid grid-3">
-      <article class="tcard reveal">
-        <div class="stars">★★★★★</div>
-        <blockquote>"HealthO Pro's HIMS unified our OPD, IPD and pharmacy in one place. Billing errors dropped and patient turnaround improved dramatically."</blockquote>
-        <div class="tperson"><span class="tavatar bg-navy">RA</span><span><span class="tn">Dr. Rakesh Anand</span><span class="tr">Medical Director, City Care Hospital</span></span></div>
-      </article>
-      <article class="tcard reveal d1">
-        <div class="stars">★★★★★</div>
-        <blockquote>"The LIMS analyzer integration is flawless. Our reporting time fell by half and our clients trust the accuracy completely."</blockquote>
-        <div class="tperson"><span class="tavatar bg-cyan">SM</span><span><span class="tn">Sara Mansoor</span><span class="tr">Lab Owner, MedLab Diagnostics, Dubai</span></span></div>
-      </article>
-      <article class="tcard reveal d2">
-        <div class="stars">★★★★★</div>
-        <blockquote>"As a growing clinic chain, CIMS scaled with us effortlessly. Appointments and e-prescriptions are now a breeze."</blockquote>
-        <div class="tperson"><span class="tavatar bg-green">PV</span><span><span class="tn">Dr. Priya Verma</span><span class="tr">Founder, WellCare Clinics</span></span></div>
-      </article>
-    </div>
-    <div class="center" style="margin-top:44px;">
-      <a href="testimonials" class="btn btn-outline">Watch client success stories</a>
-    </div>
-  </div>
-</section>
+<?php reels_row('Loved by healthcare teams', 'Hospitals, laboratories and clinics on running their day with HealthO Pro.', 'section section--soft'); ?>
 
 <!-- ===== FAQ ===== -->
 <?php faq_section($faqs, 'Questions about HealthO Pro', 'section section--tint'); ?>

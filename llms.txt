@@ -9,7 +9,7 @@ Key facts:
 - Headquarters: India. Markets served: India, the GCC (UAE, Qatar, Saudi Arabia, Bahrain, Kuwait), Egypt and Canada.
 - Deployment: cloud-enabled and used in a web browser. Secure by design, with role-based access, audit trails and encrypted data.
 - Scale: from single-doctor clinics to multi-site hospital chains. 24×7 support. Onboarding is included.
-- Pricing: HIMS, LIMS and CIMS come in Startup, Business and Enterprise plans with a choice of billing cycles. Yearly billing saves up to 20%. RIS/RIMS is pay-as-you-go at ₹5 per patient, with no fixed licence fee.
+- Pricing: pay as you go. HIMS, LIMS, CIMS, RIS, PMS (pharmacy) and BBMS (blood bank) are charged per patient visit and billed monthly, with no fixed licence fee. The price per visit goes down as monthly visits go up. A Custom Plan lets customers pay only for the modules they choose. Current prices: https://healtho.pro/pricing
 - Free demo: https://healtho.pro/contact
 - Sales: +91 97007 30044, sales@healtho.pro. Support: +91 97007 10055, support@healtho.pro
 
@@ -18,7 +18,7 @@ Key facts:
 - [HIMS: Hospital Information Management System](https://healtho.pro/hims): OPD/IPD with real-time bed status, patient registration with UHID and ABHA support, EMR/EHR, cash, credit, insurance/TPA and package billing with GST-ready invoices, pharmacy and inventory (batch/expiry tracking, reorder alerts), built-in lab and radiology integration, analytics and MIS dashboards.
 - [LIMS: Laboratory Information Management System](https://healtho.pro/lims): barcoded sample registration and chain-of-custody tracking, bi-directional integration with biochemistry, hematology and immunoassay analyzers, automated validation, QC with Levey-Jennings charts, branded reports via WhatsApp, email and a patient portal, B2B collection centers and referral doctors, TAT analytics.
 - [CIMS: Clinic Information Management System](https://healtho.pro/cims): online and walk-in appointments, token and queue management, e-prescriptions with dosage templates, central EMR, billing and online payments, automated SMS/WhatsApp reminders, footfall and revenue reports.
-- [RIS / RIMS: Radiology Information System](https://healtho.pro/ris): slot-based scheduling and modality worklists, CT/MRI/X-ray/ultrasound integration with PACS and DICOM viewers, structured templates, voice-to-text and radiologist e-signature, report and image sharing via link, WhatsApp and patient portal, pay-as-you-go at ₹5 per patient.
+- [RIS / RIMS: Radiology Information System](https://healtho.pro/ris): slot-based scheduling and modality worklists, CT/MRI/X-ray/ultrasound integration with PACS and DICOM viewers, structured templates, voice-to-text and radiologist e-signature, report and image sharing via link, WhatsApp and patient portal, pay as you go per patient visit.
 - [All solutions](https://healtho.pro/solutions): how the four products work together on one platform.
 - [All features](https://healtho.pro/features): 73 features grouped by category, each with a guide.
 
@@ -216,7 +216,7 @@ Local guides to HealthO Pro by city — one per product (HIMS, LIMS, CIMS, RIS) 
 
 ## Company
 
-- [Pricing](https://healtho.pro/pricing): current plans, billing cycles and FAQs.
+- [Pricing](https://healtho.pro/pricing): current prices per visit, a calculator, the Custom Plan and FAQs.
 - [Add-on Services](https://healtho.pro/add-on-services): live SMS, WhatsApp, Email and AI Call credit plans (Transactional vs Promotional explained) and one-time DLT / WhatsApp API setup.
 - [Testimonials](https://healtho.pro/testimonials): client video stories from hospitals, labs, clinics and imaging centers.
 - [Channel partners](https://healtho.pro/partners): authorized resellers and distributors. Each partner has a verifiable certificate.

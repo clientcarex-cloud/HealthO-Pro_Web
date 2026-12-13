@@ -16,6 +16,8 @@ $faqs = [
         'Yes. The B2B module tracks collection centres, referral doctors, outsourced tests and their accounts — no separate notebook or Excel.',
     'How long does it take to start?' =>
         'Usually a few days. We set up your tests, rates and report format, connect your analyzers and train your team for free.',
+    'How much does it cost?' =>
+        'You pay per patient visit, not per test or per user. It is billed monthly, with no fixed licence fee. The price per visit goes down as your monthly visits go up. See the pricing page for current prices, or build a Custom Plan with only the modules you need.',
 ];
 $schema = [seo_software('lims', 'LIMS — Laboratory Information Management System', $description, 'Laboratory Information Management System', null)];
 

@@ -42,10 +42,10 @@ const CITY_PRODUCTS = [
             ['Wards, beds and nursing', 'Live bed status, nursing station notes and room transfers, so the front desk always knows what is free.'],
             ['Dashboards for the owner', 'Daily collections, department revenue and pending dues on one screen — from anywhere.'],
         ],
-        'pricing'  => 'HIMS comes in Startup, Business and Enterprise plans for anything from a small nursing home to a multi-site hospital. Yearly billing saves up to 20%.',
+        'pricing'  => 'HIMS comes with pay as you go pricing: you pay per patient visit, billed monthly, with no fixed licence fee. The price per visit goes down as your monthly visits go up, so it suits anything from a small nursing home to a multi-site hospital.',
         'guides'   => ['billing', 'nursing-station', 'rooms', 'surgeries', 'medical-records', 'mis-reports'],
         'faqs'     => [
-            'Is it suitable for a small hospital?' => 'Yes. It works for small nursing homes under 50 beds, 500+ bed hospitals and multi-site chains. You choose a plan that fits your size.',
+            'Is it suitable for a small hospital?' => 'Yes. It works for small nursing homes under 50 beds, 500+ bed hospitals and multi-site chains. You pay per patient visit, so a smaller hospital pays a smaller bill.',
             'Will my staff find it hard to learn?' => 'No. We set it up for you, train your team for free, and stay a call or WhatsApp away 24×7. Most staff are comfortable within a few days.',
             'Is patient data safe?' => 'Yes. Every user only sees what their role allows, every change is recorded, and data is encrypted on a secure cloud you can reach from anywhere.',
         ],
@@ -67,7 +67,7 @@ const CITY_PRODUCTS = [
             ['Home collection and centres', 'Book and track home collections, collection centres and outsourced tests in the same system.'],
             ['B2B and referral doctors', 'Referral doctors, B2B clients and their accounts are tracked without a separate notebook or Excel sheet.'],
         ],
-        'pricing'  => 'LIMS comes in Startup, Business and Enterprise plans for single labs, multi-branch labs and diagnostic chains. Yearly billing saves up to 20%.',
+        'pricing'  => 'LIMS comes with pay as you go pricing: you pay per patient visit, billed monthly, with no fixed licence fee. The price per visit goes down as your monthly visits go up, so it suits single labs, multi-branch labs and diagnostic chains.',
         'guides'   => ['lis-integration', 'home-sample-management', 'auto-ai-driven-qc', 'referral-lab', 'phlebotomist', 'tests-master'],
         'faqs'     => [
             'Will it work with my analyzers?' => 'Most modern analyzers can send results to a computer, and we support two-way (bi-directional) connection. Tell us your machine models and we will confirm in the demo.',
@@ -92,7 +92,7 @@ const CITY_PRODUCTS = [
             ['Billing in one click', 'Consultation, procedure and package bills in a click, with daily collection reports.'],
             ['Polyclinics and chains', 'Works for single-doctor clinics, multi-specialty polyclinics and multi-location chains on the cloud.'],
         ],
-        'pricing'  => 'CIMS comes in Startup, Business and Enterprise plans for single-doctor clinics, polyclinics and clinic chains. Yearly billing saves up to 20%.',
+        'pricing'  => 'CIMS comes with pay as you go pricing: you pay per patient visit, billed monthly, with no fixed licence fee. The price per visit goes down as your monthly visits go up, so it suits single-doctor clinics, polyclinics and clinic chains.',
         'guides'   => ['appointment-booking', 'token-system', 'prescription', 'follow-ups-for-appointments', 'patient-app', 'official-whatsapp'],
         'faqs'     => [
             'Can patients book appointments online?' => 'Yes. Online and walk-in booking with doctor availability slots, a calendar view and token/queue management — so the waiting room stays calm.',
@@ -106,8 +106,8 @@ const CITY_PRODUCTS = [
         'audience' => 'scan centres and radiology clinics',
         'title'    => 'Best Ultrasound Reporting Software in {city} (RIS)',
         'h1'       => 'Ultrasound Reporting & Radiology Software in {city}',
-        'desc'     => 'HealthO Pro RIS for scan centres in {city}: reads measurements from your ultrasound machine, builds the report, pre-fills PNDT Form F. ₹5 per patient.',
-        'short'    => 'Measurements come straight from your ultrasound machine into the report — built for scan centres in {city}. ₹5 per patient.',
+        'desc'     => 'HealthO Pro RIS for scan centres in {city}: reads measurements from your ultrasound machine, builds the report, pre-fills PNDT Form F. Pay per visit.',
+        'short'    => 'Measurements come straight from your ultrasound machine into the report — built for scan centres in {city}. Pay per patient visit.',
         'intro'    => 'Scan centres in {city} lose time typing measurements the machine already knows. HealthO Pro RIS reads the numbers straight from your ultrasound machine — baby measurements, fluid, Doppler values and more — and puts them into your report format on your letterhead, ready for the doctor to check and sign.',
         'points'   => [
             ['No typing measurements', 'Measurements are read from the ultrasound machine over DICOM and placed into the report automatically.'],
@@ -117,7 +117,7 @@ const CITY_PRODUCTS = [
             ['Reports on WhatsApp', 'Signed reports with charts and images go to the patient on WhatsApp.'],
             ['Nothing extra to buy', 'One Windows PC at your centre is enough. Our team installs the app, connects your machine and sets up your format for free.'],
         ],
-        'pricing'  => 'RIS is pay-as-you-go at ₹5 per patient — no monthly licence fee, no setup charge, and 24×7 support included. Scan fewer patients, pay less.',
+        'pricing'  => 'RIS is pay as you go: you pay per patient visit, with no fixed licence fee, no setup charge and 24×7 support included. The price per visit goes down as your monthly visits go up, and if you scan fewer patients, you pay less.',
         'guides'   => ['transcriptor', 'pndt-form', 'dr-authorization', 'tats', 'official-whatsapp', 'billing'],
         'faqs'     => [
             'Will it work with my ultrasound machine?' => 'If your machine can send images to a computer (DICOM — most modern machines can), it works. Machines with a worklist option also show your billed patients automatically.',

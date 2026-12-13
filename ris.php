@@ -1,7 +1,7 @@
 <?php
 $page        = 'ris';
 $title       = 'Scan Done, Report Ready — Ultrasound RIS / RIMS | HealthO Pro';
-$description = 'HealthO Pro RIS reads every number from your ultrasound machine, writes the report with charts and images, and sends it to the patient on WhatsApp. No typing. ₹5 per patient.';
+$description = 'HealthO Pro RIS reads every number from your ultrasound machine, writes the report with charts and images, and sends it to the patient on WhatsApp. No typing. Pay per patient visit.';
 require_once __DIR__ . '/partials/seo.php';
 $faqs = [
     'Do we still have to type the measurements?' =>
@@ -15,9 +15,9 @@ $faqs = [
     'Does it help with PNDT Form F?' =>
         'Yes. For pregnancy scans, Form F is pre-filled from the scan and the patient details. Your staff checks and saves it. Fetal sex is never captured from the scan.',
     'How much does it cost?' =>
-        '₹5 per patient. No monthly licence fee, no setup charge, and 24×7 support is free. If you scan fewer patients, you simply pay less.',
+        'You pay per patient visit, and the price per visit goes down as your monthly visits go up. No fixed licence fee, no setup charge, and 24×7 support is free. If you scan fewer patients, you simply pay less. See the pricing page for current prices.',
 ];
-$schema = [seo_software('ris', 'RIS / RIMS — Radiology Information System', $description, 'Radiology Information System', ['price' => '5', 'unit' => '₹5 per patient processed, pay-as-you-go, no fixed licence fee'])];
+$schema = [seo_software('ris', 'RIS / RIMS — Radiology Information System', $description, 'Radiology Information System')];
 
 /** Stroke icons used across the page (24×24, currentColor). */
 function ris_ic(string $name): string
@@ -270,8 +270,8 @@ $volume  = form_select('orgType', 'Monthly Scan Volume', ['Under 500 scans/month
           <a href="<?= $wa_link ?>" target="_blank" rel="noopener" class="btn btn-ghost-light btn-lg"><?= ris_ic('wa') ?> WhatsApp Us</a>
         </div>
         <div class="ris-pills">
-          <span class="ris-pill"><b>₹5</b> per patient</span>
-          <span class="ris-pill"><b>₹0</b> monthly fee</span>
+          <span class="ris-pill"><b>Pay</b> per visit</span>
+          <span class="ris-pill"><b>₹0</b> licence fee</span>
           <span class="ris-pill"><b>Free</b> setup</span>
           <span class="ris-pill"><b>24×7</b> help</span>
         </div>
@@ -401,11 +401,12 @@ $volume  = form_select('orgType', 'Monthly Scan Volume', ['Under 500 scans/month
     </div>
     <div class="ris-price">
       <div class="ris-calc reveal">
-        <div class="big">₹5 <small>/ patient</small></div>
+        <!-- Filled below with the live RIS prices of the SaaS (api/plans.php) -->
+        <div class="big" id="ris-rate">Pay <small>per visit</small></div>
         <label for="ris-n">Patients you scan in a month: <output id="ris-n-out" for="ris-n">1,000</output></label>
-        <input type="range" id="ris-n" min="100" max="5000" step="100" value="1000">
-        <div class="ris-total"><span>You pay this month</span><strong id="ris-total">₹5,000</strong></div>
-        <div class="ris-chai"><?= ris_ic('cup') ?>Less than a cup of chai for every report. Fewer scans? You pay less.</div>
+        <input type="range" id="ris-n" min="100" max="12000" step="100" value="1000">
+        <div class="ris-total"><span id="ris-total-label">Live prices and calculator</span><strong id="ris-total"><a href="/pricing#tab-ris" style="color:inherit;">See pricing</a></strong></div>
+        <div class="ris-chai"><?= ris_ic('cup') ?>Less than a cup of chai for every report. The more you scan, the lower the price per visit.</div>
       </div>
       <div class="ris-incl">
         <div class="card reveal d1"><span class="feat-ic bg-green"><?= ris_ic('check') ?></span><div><b>No monthly licence fee</b><span>No upfront cost. Nothing to pay when there are no scans.</span></div></div>
@@ -456,10 +457,29 @@ $volume  = form_select('orgType', 'Monthly Scan Volume', ['Under 500 scans/month
 
 <script>
 (function () {
-  // Price calculator
-  var r = document.getElementById('ris-n'), out = document.getElementById('ris-n-out'), tot = document.getElementById('ris-total');
+  // Price calculator: same slabs and rules as the pricing page (js/payg.js). Until the
+  // prices arrive, or if they do not, the box only links to the pricing page.
+  var r = document.getElementById('ris-n'), out = document.getElementById('ris-n-out'), plan = null, cur = '';
   var fmt = function (n) { return n.toLocaleString('en-IN'); };
-  r.addEventListener('input', function () { var n = +r.value; out.textContent = fmt(n); tot.textContent = '₹' + fmt(n * 5); });
+  function price() {
+    var n = +r.value;
+    out.textContent = fmt(n);
+    if (!plan) return;
+    var c = window.HO_SLABS.charge(plan.slabs, Math.max(0, n - plan.free_units), plan.slab_mode === 'graduated');
+    document.getElementById('ris-rate').innerHTML = cur + fmt(c.rate) + ' <small>/ visit</small>';
+    document.getElementById('ris-total-label').textContent = 'You pay this month, before GST';
+    document.getElementById('ris-total').textContent = cur + fmt(Math.round(Math.max(plan.minimum, c.amount)));
+  }
+  r.addEventListener('input', price);
+  document.addEventListener('DOMContentLoaded', function () {
+    fetch('/api/plans.php', { headers: { Accept: 'application/json' } }).then(function (x) { return x.json(); }).then(function (d) {
+      var ris = d.payg && d.payg.groups && d.payg.groups.ris;
+      if (!ris || !ris.length || !window.HO_SLABS) return;
+      plan = ris[0];
+      cur = d.currency || '₹';
+      price();
+    }).catch(function () { /* the link to the pricing page stays */ });
+  });
 
   // Before/after: flip to "With HealthO Pro" once, a moment after it is seen, unless the visitor already chose.
   var ba = document.querySelector('.ris-ba'), touched = false;
@@ -474,4 +494,4 @@ $volume  = form_select('orgType', 'Monthly Scan Volume', ['Under 500 scans/month
   }
 })();
 </script>
-<?php require __DIR__ . '/partials/foot.php';
+<?php $foot_scripts = ['js/payg.js']; require __DIR__ . '/partials/foot.php';

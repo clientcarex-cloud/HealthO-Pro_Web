@@ -14,7 +14,7 @@ function pricing_section(string $slug): void
     <div class="sec-head reveal">
       <span class="eyebrow">Pricing</span>
       <h2 class="h-sec"><?= h($label) ?> plans &amp; pricing</h2>
-      <p class="lead">Pay 6-monthly or yearly and save. Set your team size and we'll highlight your best-fit plan.</p>
+      <p class="lead">Pay only for the patient visits you register, with no fixed licence fee. Enter your monthly visits to see your price.</p>
     </div>
     <div class="model-toggle" hidden role="group" aria-label="Pricing model">
       <button type="button" data-model="subscription" aria-pressed="true">Subscription</button>

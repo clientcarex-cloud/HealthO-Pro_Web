@@ -535,7 +535,7 @@ $sub_name = $subscriber ? $subscriber['name'] : '';
       <div class="lx-stat"><b class="lx-grad">&lt; 60s</b><span>scan to signed report</span></div>
       <div class="lx-stat"><b class="lx-grad">6</b><span>modalities, one engine</span></div>
       <div class="lx-stat"><b class="lx-grad">0</b><span>numbers typed by hand</span></div>
-      <div class="lx-stat"><b class="lx-grad">₹5</b><span>per patient, no licence fee</span></div>
+      <div class="lx-stat"><b class="lx-grad">₹0</b><span>licence fee, pay per visit</span></div>
     </div>
   </div>
 </header>

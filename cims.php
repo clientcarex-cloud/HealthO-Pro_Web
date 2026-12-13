@@ -16,6 +16,8 @@ $faqs = [
         'Yes. It works for single-doctor clinics, multi-specialty polyclinics and multi-location chains, on the cloud.',
     'How quickly can we start?' =>
         'Most clinics go live in a few days. Setup and training are free, and help is a call or WhatsApp away 24×7.',
+    'How much does it cost?' =>
+        'You pay per patient visit, billed monthly, with no fixed licence fee. The price per visit goes down as your monthly visits go up. See the pricing page for current prices, or build a Custom Plan with only the modules you need.',
 ];
 $schema = [seo_software('cims', 'CIMS — Clinic Information Management System', $description, 'Clinic Management Software', null)];
 

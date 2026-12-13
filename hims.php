@@ -11,11 +11,13 @@ $faqs = [
     'Does it handle insurance and TPA claims?' =>
         'Yes. Cash, credit, insurance, package and TPA billing are built in, with GST-ready invoices. Claim documents come from the patient record, so fewer claims get stuck for missing papers.',
     'Is it suitable for a small hospital?' =>
-        'Yes. It works for small nursing homes under 50 beds, 500+ bed hospitals and multi-site chains. You choose a plan that fits your size.',
+        'Yes. It works for small nursing homes under 50 beds, 500+ bed hospitals and multi-site chains. You pay per patient visit, so a smaller hospital pays a smaller bill.',
     'Will my staff find it hard to learn?' =>
         'No. We set it up for you, train your team for free, and stay a call or WhatsApp away 24×7. Most staff are comfortable within a few days.',
     'Is patient data safe?' =>
         'Yes. Every user only sees what their role allows, every change is recorded, and data is encrypted on a secure cloud you can reach from anywhere.',
+    'How much does it cost?' =>
+        'You pay per patient visit, billed monthly, with no fixed licence fee. The price per visit goes down as your monthly visits go up. See the pricing page for current prices, or build a Custom Plan with only the modules you need.',
 ];
 $schema = [seo_software('hims', 'HIMS — Hospital Information Management System', $description, 'Hospital Information Management System', null)];
 

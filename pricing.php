@@ -1,18 +1,26 @@
 <?php
 $page        = 'pricing';
 $title       = 'Pricing — HIMS, LIMS, CIMS & RIS/RIMS Plans | HealthO Pro';
-$description = 'HealthO Pro pricing: Startup, Business & Enterprise plans for HIMS, LIMS and CIMS — save up to 20% yearly — and pay-as-you-go pricing per patient.';
+$description = 'HealthO Pro pricing: pay per patient visit for HIMS, LIMS, CIMS, RIS, pharmacy and blood bank, or build a Custom Plan. Billed monthly, no fixed licence fee.';
 $faqs = [
-    'Can I switch between billing cycles?' =>
-        'Yes. You can pick any billing cycle shown above and switch at renewal. Yearly billing gives the best value with up to 20% savings.',
+    'How does pay as you go pricing work?' =>
+        'You pay for the patient visits you register in HealthO Pro each month, at the price per visit shown above. There is no fixed licence fee, so a quiet month costs less and a busy month costs more. Enter your monthly visits in the calculator to see your total.',
+    'Does the price per visit go down as I grow?' =>
+        'Yes. Each product has volume slabs, and the price per visit drops as your monthly visits go up. The slab you reach sets one price for all your visits of that month, not only the extra ones.',
+    'What is the Custom Plan?' =>
+        'It lets you choose only the modules you need. Every module has its own small price per visit, and your price is the sum of the modules you pick. You can start from HIMS, LIMS, CIMS, RIS, PMS or BBMS and then add or leave out modules.',
+    'Can I add or remove modules later?' =>
+        'Yes, on the Custom Plan you can change your modules at any time. A module you add is charged from the day you add it, and one you remove is charged only up to that day.',
+    'When do I pay, and is GST included?' =>
+        'You are billed once a month for that month\'s visits and have 7 days to pay. Prices per visit are before tax. The calculator shows the GST and the total you pay.',
     'Is there a setup or onboarding fee?' =>
         'Standard onboarding, configuration and data migration are included. Complex enterprise migrations may be scoped separately — your account manager will confirm upfront.',
-    'How does RIS pay-as-you-go billing work?' =>
-        'You\'re billed per patient processed through the system, at the price shown under the RIS tab. There are no fixed license fees, so your cost scales directly with your imaging volume.',
     'Can I use multiple products together?' =>
-        'Absolutely. HIMS, LIMS, CIMS and RIS are built to work together. Combine modules and we\'ll provide a bundled quote tailored to your organization.',
-    'Do you offer a free demo before purchase?' =>
-        'Yes — book a free, no-obligation demo and our team will walk you through the platform configured for your use case.',
+        'Yes. All products work together on one patient record. In the Custom Plan you can combine them, and a module they share is charged only once.',
+    'Can I try it before I pay?' =>
+        'Yes. Book a free, no-obligation demo and our team will walk you through the platform for your use case. Plans that come with a free trial show it on their sign-up button.',
+    'I already have a half-yearly or yearly plan. What changes for me?' =>
+        'Nothing changes on its own. Your current plan continues as it is. If you would like to move to pay as you go, contact us and we will help you compare the two.',
 ];
 require __DIR__ . '/partials/user-stepper.php';
 require __DIR__ . '/partials/reels.php';
@@ -25,7 +33,7 @@ require __DIR__ . '/partials/head.php';
   <div class="container">
     <div class="breadcrumb"><a href="/">Home</a><span>›</span>Pricing</div>
     <h1>Simple, transparent <span class="text-grad">pricing</span></h1>
-    <p>Flexible plans for every healthcare provider — choose the billing cycle that suits you and save. Choose your product below.</p>
+    <p>Pay only for the patient visits you register, with no fixed licence fee. Choose your product below, or build a plan with just the modules you need.</p>
   </div>
 </header>
 
@@ -103,7 +111,7 @@ require __DIR__ . '/partials/head.php';
       <div id="plan-ris-payg" class="payg">
         <div>
           <span class="eyebrow">Pay-As-You-Go</span>
-          <h3 class="h-sec" style="margin-bottom:14px;"><a href="#plan-ris-payg" style="color:inherit;text-decoration:none;">RIS — billed per patient</a></h3>
+          <h3 class="h-sec" style="margin-bottom:14px;"><a href="#plan-ris-payg" style="color:inherit;text-decoration:none;">RIS — billed per visit</a></h3>
           <p style="color:var(--text-soft);margin-bottom:22px;">Get the complete Radiology Information System with no fixed license fees. You only pay for the patients you process — pricing that scales naturally with your imaging volume.</p>
           <ul class="checks">
             <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg></span><span>All core RIS features included</span></li>
@@ -115,8 +123,8 @@ require __DIR__ . '/partials/head.php';
         </div>
         <div class="payg-price">
           <div style="font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.7);">Pay-As-You-Go</div>
-          <div class="big">₹5</div>
-          <div class="sub">per patient</div>
+          <div class="big">Pay</div>
+          <div class="sub">per patient visit</div>
         </div>
       </div>
     </div>

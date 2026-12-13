@@ -27,7 +27,7 @@ $support = $isHome
 $faqs = [
     "What is the best " . strtolower($cp['keyword']) . " in {$cname}?" =>
         "The best choice is the one your team will actually use every day. HealthO Pro {$short} is cloud-based, set up and trained for free, and used by 1,200+ healthcare providers across India and 7 other countries since 2011. Book a free demo to see it working with your own setup in {$cname}.",
-    "How much does " . strtolower($cp['keyword']) . " cost in {$cname}?" => $cp['pricing'] . ' See the pricing page for current plans.',
+    "How much does " . strtolower($cp['keyword']) . " cost in {$cname}?" => $cp['pricing'] . ' See the pricing page for current prices.',
     "Do you provide setup and support in {$cname}?" => $support,
 ] + $cp['faqs'];
 if ($product === 'hims' && $c['scheme'] !== '') {

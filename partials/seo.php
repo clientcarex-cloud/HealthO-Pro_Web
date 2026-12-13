@@ -137,7 +137,7 @@ function seo_organization(): array
 
 /**
  * A HealthO Pro product as a SoftwareApplication node.
- * $offer is optional: ['price' => '5', 'unit' => 'per patient'].
+ * $offer is optional: ['price' => '10', 'unit' => 'per visit'].
  */
 function seo_software(string $slug, string $name, string $description, string $category, ?array $offer = null): array
 {
