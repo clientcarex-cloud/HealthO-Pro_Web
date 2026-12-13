@@ -1996,6 +1996,28 @@
             });
         });
 
+        /* ---------- Testimonial reels row (partials/reels.php) ---------- */
+        document.querySelectorAll('[data-reels]').forEach(function (box) {
+            var track = box.querySelector('.reels-track');
+            var btns = box.querySelectorAll('.reels-btn');
+            var sync = function () {
+                var max = track.scrollWidth - track.clientWidth;
+                btns[0].disabled = track.scrollLeft <= 8;
+                btns[1].disabled = track.scrollLeft >= max - 8;
+            };
+            btns.forEach(function (b) {
+                b.addEventListener('click', function () {
+                    var card = track.querySelector('.reel');
+                    var step = card.offsetWidth + 22;
+                    var n = Math.max(1, Math.floor(track.clientWidth / step));
+                    track.scrollBy({ left: n * step * Number(b.dataset.dir), behavior: 'smooth' });
+                });
+            });
+            track.addEventListener('scroll', sync, { passive: true });
+            window.addEventListener('resize', sync);
+            sync();
+        });
+
         /* ---------- Smooth scroll for in-page anchors ---------- */
         document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(function (a) {
             a.addEventListener('click', function (e) {

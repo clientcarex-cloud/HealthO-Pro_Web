@@ -817,6 +817,26 @@ h1, h2, h3, h4 { color: var(--ink); font-weight: 800; line-height: 1.18; letter-
 .tperson .tn { display: block; font-weight: 700; color: var(--ink); font-size: var(--text-base); line-height: 1.2; margin-bottom: 2px; }
 .tperson .tr { display: block; font-size: var(--text-sm); color: var(--text-mute); }
 
+/* Instagram reels (partials/reels.php). Instagram puts a 9:16 video inside a 4:5
+   box with black bars, under a 54px header. The card is 9:16 and the iframe is
+   oversized and shifted so only the video shows; a tap plays and pauses it. */
+.reel { position: relative; aspect-ratio: 9 / 16; background: var(--navy-dark); border-radius: var(--r-md); overflow: hidden; box-shadow: var(--e2); }
+.reel iframe { position: absolute; top: -54px; left: -21.5%; width: 143%; height: calc(101% + 110px); max-width: none; border: 0; }
+.reels-track { display: flex; gap: 22px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; padding: 6px 4px 20px; scrollbar-width: thin; scrollbar-color: var(--cyan) var(--line); }
+.reels-track .reel { flex: 0 0 min(290px, 78%); scroll-snap-align: start; }
+.reels-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 18px; }
+.reels-btn { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); color: var(--navy); box-shadow: var(--e1); transition: background .25s, color .25s, opacity .25s; }
+.reels-btn svg { width: 20px; height: 20px; }
+.reels-btn:hover:not(:disabled) { background: var(--navy); color: #fff; }
+.reels-btn:disabled { opacity: .35; cursor: default; }
+.reels-all { font-weight: 700; color: var(--navy); }
+.reels-all:hover { color: var(--cyan-dark); }
+.reels-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.reels-grid .reel { flex: 0 0 calc((100% - 72px) / 4); }
+@media (max-width: 1100px) { .reels-grid .reel { flex-basis: calc((100% - 48px) / 3); } }
+@media (max-width: 860px) { .reels-grid .reel { flex-basis: calc((100% - 24px) / 2); } }
+@media (max-width: 600px) { .reels-grid .reel { flex-basis: min(100%, 400px); } }
+
 /* ---------- Logos / clients strip ---------- */
 .logos-strip { display: flex; flex-wrap: wrap; gap: 14px 40px; justify-content: center; align-items: center; }
 .logos-strip .lg { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; font-size: var(--text-lg); color: var(--text-mute); opacity: .7; }

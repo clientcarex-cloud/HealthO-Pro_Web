@@ -4,6 +4,7 @@ $title       = 'Our Clients — Hospitals, Labs & Clinics on HealthO Pro';
 $description = 'Meet the hospitals, diagnostic labs, imaging centers and clinics that run on HealthO Pro. 1,200+ healthcare providers across 8 countries trust our HIMS, LIMS, CIMS and RIS.';
 $page_type   = 'CollectionPage';
 require_once __DIR__ . '/partials/clients-data.php';
+require_once __DIR__ . '/partials/reels.php';
 require __DIR__ . '/partials/head.php';
 
 [$rowA, $rowB] = client_featured_rows();
@@ -74,6 +75,9 @@ $counts = array_count_values(array_column(CLIENTS, 'cat'));
   </div>
 </section>
 
+<!-- ===== CLIENT REELS ===== -->
+<?php reels_row('Hear it from our clients', 'Healthcare teams on what changed after they moved to HealthO Pro.', 'section section--soft'); ?>
+
 <!-- ===== FEATURED QUOTE ===== -->
 <section class="section">
   <div class="container">
@@ -82,7 +86,7 @@ $counts = array_count_values(array_column(CLIENTS, 'cat'));
       <p style="font-size:clamp(1.2rem,2.4vw,1.6rem);font-weight:600;line-height:1.6;max-width:820px;margin:0 auto;">"HealthO Pro didn't just give us software — they gave us a partner who understands healthcare."</p>
       <div style="margin-top:28px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
         <a href="contact" data-demo class="btn btn-primary btn-lg">Book a Free Demo</a>
-        <a href="testimonials" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,.4);">Read success stories</a>
+        <a href="testimonials" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,.4);">Watch success stories</a>
       </div>
     </div>
   </div>

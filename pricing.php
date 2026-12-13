@@ -15,6 +15,7 @@ $faqs = [
         'Yes — book a free, no-obligation demo and our team will walk you through the platform configured for your use case.',
 ];
 require __DIR__ . '/partials/user-stepper.php';
+require __DIR__ . '/partials/reels.php';
 require __DIR__ . '/partials/head.php';
 ?>
 <!-- ===== PAGE HERO ===== -->
@@ -130,24 +131,17 @@ require __DIR__ . '/partials/head.php';
   </div>
 </section>
 
-    <!-- ===== INCLUDED IN EVERY PLAN ===== -->
-<section class="section">
-  <div class="container">
-    <div class="sec-head reveal"><span class="eyebrow">Every Plan Includes</span><h2 class="h-sec">More value, built in</h2></div>
-    <div class="grid grid-4">
-      <div class="feat reveal"><span class="feat-ic bg-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10Z"/></svg></span><div><h4>Cloud hosting</h4><p>Secure, reliable &amp; always available.</p></div></div>
-      <div class="feat reveal d1"><span class="feat-ic bg-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></span><div><h4>Data security</h4><p>Encryption, backups &amp; audit logs.</p></div></div>
-      <div class="feat reveal d2"><span class="feat-ic bg-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span><div><h4>Onboarding</h4><p>Guided setup &amp; data migration.</p></div></div>
-      <div class="feat reveal d3"><span class="feat-ic bg-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></span><div><h4>Free updates</h4><p>Continuous improvements at no cost.</p></div></div>
-    </div>
-  </div>
-</section>
+    <!-- ===== CLIENT REELS ===== -->
+<?php reels_row('Hear it from our clients', 'Healthcare teams on what changed after they moved to HealthO Pro.'); ?>
+
+    <!-- ===== TECHNOLOGY & COMPLIANCE ===== -->
+<?php require __DIR__ . '/partials/technology.php'; ?>
 
     <!-- ===== FAQ ===== -->
-<?php faq_section($faqs, 'Pricing questions, answered', 'section section--soft'); ?>
+<?php faq_section($faqs, 'Pricing questions, answered', 'section'); ?>
 
     <!-- ===== CTA ===== -->
-<section class="section">
+<section class="section section--soft">
   <div class="container">
     <div class="cta-band reveal">
       <h2 class="h-sec">Get a custom quote in minutes</h2>
