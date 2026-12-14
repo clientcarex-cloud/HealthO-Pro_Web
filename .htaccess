@@ -35,6 +35,9 @@ RewriteRule ^sitemap\.xml$ sitemap.php [L]
 # Blog post: /blog/{slug} -> blog-post.php?s={slug}
 RewriteRule ^blog/([a-z0-9\-]+)/?$ blog-post.php?s=$1 [L,QSA]
 
+# One comparison: /compare/{slug} -> compare.php?c={slug}
+RewriteRule ^compare/([a-z0-9\-]+)/?$ compare.php?c=$1 [L,QSA]
+
 # Single job opening: /careers/{slug} -> career.php?j={slug}
 # Must precede the extension rules — "careers/senior-engineer.php" does not
 # exist, so without this the request would fall through to a 404.

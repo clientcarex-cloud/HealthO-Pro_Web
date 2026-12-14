@@ -70,6 +70,7 @@ const PAGE_LABELS = [
     'add-on-services'  => 'Add-on Services',
     'blog'             => 'Blog',
     'pricing'          => 'Pricing',
+    'compare'          => 'Compare',
     'our-clients'      => 'Our Clients',
     'testimonials'     => 'Testimonials',
     'partner'          => 'Become a Partner',

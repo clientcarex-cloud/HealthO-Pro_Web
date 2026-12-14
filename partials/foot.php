@@ -170,6 +170,7 @@ if ($visitor_popup) {
           <li><a href="/features">All Features</a></li>
           <li><a href="/add-on-services">Add-on Services</a></li>
           <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/compare">Compare</a></li>
         </ul>
       </div>
       <div>

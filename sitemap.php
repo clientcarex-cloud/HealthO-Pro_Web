@@ -14,6 +14,7 @@
 require __DIR__ . '/partials/careers-data.php';   // pulls in partials/site.php
 require __DIR__ . '/partials/blog-data.php';
 require __DIR__ . '/partials/city-data.php';
+require __DIR__ . '/partials/compare-data.php';
 
 /** slug => [changefreq, priority, images[]] */
 $pages = [
@@ -86,6 +87,21 @@ foreach (city_pages() as $slug => $_) {
         'freq'    => 'monthly',
         'prio'    => '0.8',
         'images'  => array_filter([blog_image($slug, 'share', true)]),
+    ];
+}
+
+// Comparisons: only approved, live ones. The index page has nothing to index without them.
+$comparisons = compare_pages() ?: [];
+if ($comparisons) {
+    $urls[] = ['loc' => compare_url('', true), 'lastmod' => date('c', max(array_map(static fn($p) => strtotime($p['updated']), $comparisons))), 'freq' => 'weekly', 'prio' => '0.7', 'images' => []];
+}
+foreach ($comparisons as $slug => $p) {
+    $urls[] = [
+        'loc'     => compare_url($slug, true),
+        'lastmod' => date('c', strtotime($p['updated'])),
+        'freq'    => 'weekly',
+        'prio'    => '0.7',
+        'images'  => [],
     ];
 }
 

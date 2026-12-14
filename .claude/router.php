@@ -26,6 +26,13 @@ if (preg_match('#^/blog/([a-z0-9\-]+)/?$#', $path, $m)) {
     return true;
 }
 
+// One comparison — mirrors the /compare/{slug} rewrite in .htaccess.
+if (preg_match('#^/compare/([a-z0-9\-]+)/?$#', $path, $m)) {
+    $_GET['c'] = $m[1];
+    require $root . '/compare.php';
+    return true;
+}
+
 // Single job opening — mirrors the /careers/{slug} rewrite in .htaccess.
 if (preg_match('#^/careers/([A-Za-z0-9\-]+)/?$#', $path, $m)) {
     $_GET['j'] = $m[1];
